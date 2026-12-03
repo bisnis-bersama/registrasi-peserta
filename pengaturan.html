@@ -36,39 +36,9 @@ button:disabled{opacity:.6}.msg{display:none;margin-top:14px;padding:12px;border
           <div><label for="tanggal">Tanggal Acara</label><input id="tanggal" type="date"></div>
           <div><label for="waktu">Waktu</label><input id="waktu" placeholder="10.00 WIB - selesai"></div>
         </div>
-        <label for="lokasiNama">Nama tempat / alamat acara</label><input id="lokasiNama" placeholder="Contoh: Gedung Serbaguna Majalengka"><label for="linkGoogleMaps">Link Google Maps (opsional)</label><input id="linkGoogleMaps" type="url" placeholder="https://maps.google.com/..."><input id="lokasi" type="hidden">
-        <label for="namaPenyelenggara">Nama Penyelenggara</label><input id="namaPenyelenggara" placeholder="Contoh: Panitia Family Gathering Majalengka">
+        <label for="lokasi">Lokasi</label><input id="lokasi">
       </div>
 
-      <div class="section">
-        <div class="section-title">🎨 IDENTITAS TAMPILAN HALAMAN UTAMA</div>
-        <label for="logoUrl">Link Logo Acara (opsional)</label><input id="logoUrl" type="url" placeholder="https://.../logo.png">
-        <label for="labelAtas">Label kecil di atas judul</label><input id="labelAtas" placeholder="Contoh: FAMILY GATHERING MAJALENGKA">
-        <div class="grid">
-          <div><label for="headlineUtama">Judul utama</label><input id="headlineUtama" placeholder="Contoh: FAMILY"></div>
-          <div><label for="headlineAksen">Judul aksen</label><input id="headlineAksen" placeholder="Contoh: GATHERING"></div>
-        </div>
-        <label for="headlineBaris2">Baris judul kedua (opsional)</label><input id="headlineBaris2" placeholder="Contoh: KELUARGA BESAR 2026">
-        <label for="subjudulHeader">Subjudul / tagline</label><input id="subjudulHeader" placeholder="Contoh: Kebersamaan dalam satu keluarga">
-        <label for="judulBenefit">Judul bagian benefit</label><input id="judulBenefit" placeholder="Benefit Peserta">
-        <label for="warnaTema">Warna aksen (HEX)</label><input id="warnaTema" placeholder="#FFC400" maxlength="7">
-        <label for="waGroup">Link Grup WhatsApp (opsional)</label><input id="waGroup" type="url" placeholder="https://chat.whatsapp.com/...">
-        <label for="teksGroup">Teks tombol grup WhatsApp</label><input id="teksGroup" placeholder="GABUNG GROUP PESERTA">
-        <div class="note">Kosongkan kolom yang tidak diperlukan. Halaman utama akan menggunakan identitas generik jika kolom tidak diisi.</div>
-      </div>
-
-      <div class="section">
-        <div class="section-title">🎟️ JENIS TIKET TAMBAHAN (OPSIONAL)</div>
-        <div class="note">Satu tiket per baris dengan format: Nama | Harga | Tanggal Mulai (YYYY-MM-DD) | Tanggal Selesai (YYYY-MM-DD) | Kuota | Keterangan. Contoh: VIP | 350000 | 2026-12-01 | 2026-12-20 | 50 | Termasuk merchandise. Tiket Early Bird, Normal, dan COD di bawah tetap tersedia.</div>
-        <label for="ticketPackagesText">Daftar tiket tambahan</label>
-        <textarea id="ticketPackagesText" rows="5" placeholder="VIP | 350000 | 2026-12-01 | 2026-12-20 | 50 | Termasuk merchandise"></textarea>
-      </div>
-      <div class="section">
-        <div class="section-title">🎁 BENEFIT PESERTA</div>
-        <div class="note">Tulis satu benefit per baris. Daftar ini akan ditampilkan pada halaman utama dan halaman terkait acara.</div>
-        <label for="benefitItemsText">Daftar benefit</label>
-        <textarea id="benefitItemsText" rows="5" placeholder="Kaos acara&#10;Makan siang&#10;Doorprize"></textarea>
-      </div>
       <div class="section">
         <div class="section-title">💰 HARGA TIKET PESERTA</div>
         <div class="note">Peserta tidak memilih tier. Sistem menentukan tier berdasarkan tanggal. Harga saat registrasi adalah estimasi; harga final dihitung ulang saat pembayaran.</div>
@@ -112,9 +82,8 @@ button:disabled{opacity:.6}.msg{display:none;margin-top:14px;padding:12px;border
 
       <div class="section">
         <div class="section-title">🖼️ PUBLIKASI</div>
-        <label for="slideUrlsText">Link gambar publikasi / poster (satu URL per baris)</label><textarea id="slideUrlsText" rows="4" placeholder="https://domain.com/poster-acara-1.jpg
-https://domain.com/poster-acara-2.jpg"></textarea>
-        <div class="note">Gunakan link gambar publik yang dapat dibuka langsung. Setiap acara menyimpan daftar gambar masing-masing.</div>
+        <label for="slideFiles">Slide Gambar (tidak diunggah pada mode ini)</label><input id="slideFiles" type="file" accept="image/*" multiple disabled>
+        <div class="note">Mode ini menyimpan pengaturan tanpa mengunggah gambar. Slide lama tetap dipertahankan. Untuk menghapus daftar slide lama, gunakan tombol hapus lalu simpan.</div>
         <div id="slideList" class="small">Memuat status slide...</div>
         <button type="button" id="clearSlides" style="background:#eee;margin-top:8px">HAPUS DAFTAR SLIDE TERSIMPAN</button>
         <label for="pamflet">Link Pamflet / Poster</label><input id="pamflet" type="url" placeholder="https://...">
@@ -151,14 +120,13 @@ const storage = firebase.storage();
 const SETTINGS_REF = db.collection("pengaturan").doc("acara");
 
 const ids = [
-  'judul','deskripsi','tanggal','waktu','lokasi','lokasiNama','linkGoogleMaps','namaPenyelenggara',
-  'logoUrl','labelAtas','headlineUtama','headlineAksen','headlineBaris2','subjudulHeader','judulBenefit','warnaTema','waGroup','teksGroup',
+  'judul','deskripsi','tanggal','waktu','lokasi',
   'tier1Harga','tier1Mulai','tier1Selesai',
   'tier2Harga','tier2Mulai','tier2Selesai',
   'tier3Harga','tier3Mulai','tier3Selesai',
   'codHarga','wa','benefit','pemberiBenefit',
   'petugasRegistrasi','petugasScan','petugasPembayaran',
-  'petugasApproval','pamflet','status','ticketPackagesText','benefitItemsText'
+  'petugasApproval','pamflet','status'
 ];
 let slideUrls = [];
 let removeExistingSlides = false;
@@ -208,12 +176,7 @@ function applySettings(data) {
   setVal('tanggal', pick(data, 'tanggalAcara', 'tanggal'));
   setVal('wa', pick(data, 'wa', 'nomorWa'));
   setVal('status', pick(data, 'statusPendaftaran', 'status') || 'DIBUKA');
-  const packages = Array.isArray(data.ticketPackages) ? data.ticketPackages : [];
-  setVal('ticketPackagesText', packages.map(t => [t.nama||t.name||'',t.harga||t.price||'',t.mulai||'',t.selesai||'',t.kuota||'',t.keterangan||t.description||''].join(' | ')).join('\\n'));
-  const benefits = Array.isArray(data.benefitItems) ? data.benefitItems : String(data.benefit||'').split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean);
-  setVal('benefitItemsText', benefits.map(x => typeof x === 'string' ? x : (x.nama||x.name||'')).filter(Boolean).join('\\n'));
   slideUrls = Array.isArray(data.slideUrls) ? data.slideUrls : [];
-  if ($('slideUrlsText')) $('slideUrlsText').value = slideUrls.join('\n');
   removeExistingSlides = false;
   renderSlides();
 }
@@ -237,8 +200,7 @@ async function loadSettings(user) {
 $('clearSlides').addEventListener('click', () => {
   slideUrls = [];
   removeExistingSlides = true;
-  $('slideUrlsText').value = '';
-  slideUrls = [];
+  $('slideFiles').value = '';
   renderSlides();
   show('Daftar slide akan dihapus dari pengaturan saat Anda menekan Simpan Pengaturan.', true);
 });
@@ -265,36 +227,20 @@ $('form').addEventListener('submit', async event => {
 
     // Mode tanpa upload gambar: pertahankan slideUrls yang sudah tersimpan.
     // Jika tombol hapus slide ditekan, slideUrls tetap kosong dan akan disimpan.
-    slideUrls = $('slideUrlsText').value.split(/\n+/).map(x => x.trim()).filter(x => /^https?:\/\//i.test(x));
-    body.ticketPackages = $('ticketPackagesText').value.split(/\\n+/).map(line => line.trim()).filter(Boolean).map(line => {
-      const [nama,harga,mulai,selesai,kuota,keterangan] = line.split('|').map(x=>String(x||'').trim());
-      return {id: nama.toLowerCase().replace(/[^a-z0-9]+/g,'-'), nama, harga: toNumber(harga), mulai, selesai, kuota: toNumber(kuota), keterangan};
-    }).filter(t => t.nama && t.harga > 0);
-    body.benefitItems = $('benefitItemsText').value.split(/\\n+/).map(x=>x.trim()).filter(Boolean);
+    $('slideFiles').value = '';
+    show('Menyimpan pengaturan tanpa mengunggah gambar...', true);
+
     body.slideUrls = slideUrls;
     body.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
     body.updatedBy = user.uid;
 
     // Dokumen tetap menggunakan path pengaturan/acara.
     await SETTINGS_REF.set(body, { merge: true });
-    // Simpan salinan pengaturan pada dokumen acara aktif agar dapat dipulihkan saat acara dipilih kembali.
-    const activeEventId = body.eventId || (await db.collection('app_config').doc('activeEvent').get()).data()?.eventId;
-    if (activeEventId) {
-      await db.collection('events').doc(activeEventId).set({
-        name: body.judul || body.judulAcara || '',
-        organizer: body.namaPenyelenggara || '',
-        description: body.deskripsi || '',
-        date: body.tanggalAcara || body.tanggal || '',
-        location: body.lokasi || '',
-        settings: body,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        updatedBy: user.uid
-      }, { merge: true });
-    }
     const verify = await SETTINGS_REF.get();
     if (!verify.exists) throw new Error('Dokumen tidak ditemukan setelah proses penyimpanan.');
     applySettings(verify.data());
-    show('Berhasil menyimpan pengaturan acara, tiket, dan benefit ke Firestore.', true);
+    $('slideFiles').value = '';
+    show('Berhasil menyimpan pengaturan ke Firestore: pengaturan/acara.', true);
   } catch (error) {
     console.error('Gagal menyimpan pengaturan:', error);
     show('Gagal menyimpan: ' + (error.code ? error.code + ' — ' : '') + (error.message || error), false);
@@ -331,7 +277,5 @@ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
     show('Gagal memeriksa sesi Firebase: ' + (error.message || error), false);
   });
 </script>
-
-<script src="event-runtime.js"></script>
 </body>
 </html>

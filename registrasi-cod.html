@@ -46,7 +46,14 @@
 </section>
 <div class="links"><a href="peserta.html">Data Peserta</a><a href="index-admin.html">Dashboard</a></div></main></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><script>
-const firebaseConfig={apiKey:"AIzaSyCqbU5GLYNYN5cp8kg8VhBYGa68tZ7ztfc",authDomain:"evenhub-indonesia.firebaseapp.com",projectId:"evenhub-indonesia",storageBucket:"evenhub-indonesia.firebasestorage.app",messagingSenderId:"1050371321105",appId:"1:1050371321105:web:216747942185736626f0b0"};
+const firebaseConfig = {
+  apiKey: "AIzaSyCqbU5GLYNYN5cp8kg8VhBYGa68tZ7ztfc",
+  authDomain: "evenhub-indonesia.firebaseapp.com",
+  projectId: "evenhub-indonesia",
+  storageBucket: "evenhub-indonesia.firebasestorage.app",
+  messagingSenderId: "1050371321105",
+  appId: "1:1050371321105:web:216747942185736626f0b0"
+};
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore(),auth=firebase.auth();
 let user=null,role='',settings={},codPrice=0,ready=false,lastParticipant=null;
@@ -132,7 +139,7 @@ $('form').addEventListener('submit',async e=>{
     if(waNormalized.length<10)throw new Error('Nomor WhatsApp tidak valid.');
     const kode=await kodeUnik();
     const now=firebase.firestore.FieldValue.serverTimestamp();
-    const peserta={kode,nama,toko,wa,waNormalized,alamat,email,ukuran,buktiTransfer:'',buktiNama:'',buktiTeks:'',statusPembayaran:'LUNAS',nominalPembayaran:codPrice,estimasiNominal:codPrice,tierRegistrasi:'COD',tierPembayaran:'COD',hargaFinal:codPrice,metodePembayaran:'COD',tanggalVerifikasi:now,petugasPembayaran:user.email||user.uid,waktuPembayaran:now,petugasVerifikasi:user.email||user.uid,waktuVerifikasi:now,statusKehadiran:'HADIR',statusBenefit:'BELUM DIAMBIL',eventId:(PENGATURAN_ACARA.eventId||''),eventName:(PENGATURAN_ACARA.judul||PENGATURAN_ACARA.judulAcara||''),createdAt:now};
+    const peserta={kode,nama,toko,wa,waNormalized,alamat,email,ukuran,buktiTransfer:'',buktiNama:'',buktiTeks:'',statusPembayaran:'LUNAS',nominalPembayaran:codPrice,estimasiNominal:codPrice,tierRegistrasi:'COD',tierPembayaran:'COD',hargaFinal:codPrice,metodePembayaran:'COD',tanggalVerifikasi:now,petugasPembayaran:user.email||user.uid,waktuPembayaran:now,petugasVerifikasi:user.email||user.uid,waktuVerifikasi:now,statusKehadiran:'HADIR',statusBenefit:'BELUM DIAMBIL',createdAt:now};
     const batch=db.batch();
     batch.set(db.collection('peserta').doc(kode),peserta);
     batch.set(db.collection('uniqueWa').doc(keyWa(waNormalized)),{waNormalized,kode,createdAt:now});
@@ -147,6 +154,4 @@ $('form').addEventListener('submit',async e=>{
   }finally{b.disabled=false;b.textContent='DAFTARKAN COD';}
 });
 init().catch(e=>{console.error(e);$('submit').disabled=true;setMsg(e.message||'Gagal memuat pengaturan acara.',true);});
-</script>
-<script src="event-runtime.js"></script>
-</body></html>
+</script></body></html>
