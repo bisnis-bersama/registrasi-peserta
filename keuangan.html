@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keuangan Peserta | DPD TESPOIN Majalengka</title>
+<style>
+*{box-sizing:border-box}
+:root{--navy:#101820;--gold:#f5c400;--green:#198754;--blue:#087ac2;--red:#dc3545;--muted:#64748b}
+body{margin:0;background:#f1f3f6;color:#18212b;font-family:Arial,Helvetica,sans-serif}
+.wrap{max-width:1400px;margin:auto;padding:14px}
+header{background:var(--navy);color:#fff;text-align:center;border-radius:16px;padding:18px}
+header h1{font-size:clamp(21px,3vw,30px);margin:0;color:var(--gold)}
+header p{font-size:12px;color:#d4d8dc;margin:7px 0 0}
+.top-actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+button,select,input{font:inherit}
+button{border:0;border-radius:9px;padding:11px 14px;font-weight:800;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+.btn-dark{background:#111;color:#fff}.btn-gold{background:var(--gold);color:#111}.btn-green{background:var(--green);color:#fff}
+.status{display:none;padding:11px 13px;border-radius:9px;font-size:13px;font-weight:700;margin:10px 0}
+.status.show{display:block}.status.ok{background:#dcfce7;color:#166534}.status.err{background:#fee2e2;color:#991b1b}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.metric{background:#fff;border-radius:13px;padding:15px;box-shadow:0 3px 12px #00000008;border-left:4px solid #222;min-width:0}
+.metric small{display:block;color:#64748b;font-size:11px;font-weight:800;text-transform:uppercase;line-height:1.4}
+.metric strong{display:block;font-size:clamp(18px,2.7vw,27px);margin-top:7px;overflow-wrap:anywhere}
+.metric.green{border-color:var(--green)}.metric.red{border-color:var(--red)}.metric.gold{border-color:var(--gold)}.metric.blue{border-color:var(--blue)}
+.panel{background:#fff;border-radius:14px;padding:15px;margin-top:13px;box-shadow:0 3px 12px #00000008}
+.panel h2{font-size:16px;margin:0 0 12px}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:9px}
+.filters input,.filters select{width:100%;padding:11px;border:1px solid #d7dde5;border-radius:9px;background:#fff;min-width:0}
+.table-wrap{overflow:auto;width:100%;border:1px solid #e7ebf0;border-radius:10px;margin-top:12px}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:12px}
+th{background:#111;color:var(--gold);text-align:left;padding:12px 9px;position:sticky;top:0;white-space:nowrap}
+td{padding:11px 9px;border-bottom:1px solid #edf0f3;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.badge{display:inline-block;border-radius:20px;padding:4px 7px;font-size:10px;font-weight:800;white-space:nowrap}
+.paid{background:#d1fae5;color:#166534}.unpaid{background:#fee2e2;color:#991b1b}.neutral{background:#e2e8f0;color:#334155}.cod{background:#fef3c7;color:#92400e}
+.note{font-size:12px;color:#64748b;line-height:1.5}
+.breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.breakdown div{background:#f7f8fa;padding:13px;border-radius:10px}
+.breakdown small{display:block;color:#64748b;font-size:11px}.breakdown strong{display:block;margin-top:6px;font-size:17px;overflow-wrap:anywhere}
+footer{text-align:center;font-size:11px;color:#788391;padding:18px}
+@media(max-width:750px){.wrap{padding:9px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:1fr}.breakdown{grid-template-columns:1fr}.panel{padding:12px}.metric{padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>KEUANGAN PESERTA</h1>
+    <p>DPD TESPOIN MAJALENGKA • REKAP NOMINAL PEMBAYARAN</p>
+  </header>
+
+  <div class="top-actions">
+    <button class="btn-dark" onclick="location.href='index-admin.html'">← Kembali ke Dashboard</button>
+    <button id="togglePesertaBtn" class="btn-gold" type="button" disabled>Tampilkan Data Peserta</button>
+    <button id="refreshBtn" class="btn-green" type="button" disabled>↻ Muat Ulang Data</button>
+    <button id="exportBtn" class="btn-gold" type="button" disabled>⇩ Ekspor CSV / Excel</button>
+  </div>
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+
+  <section class="cards">
+    <div class="metric"><small>Total peserta terdata</small><strong id="totalPeserta">0</strong></div>
+    <div class="metric green"><small>Total nominal sudah lunas</small><strong id="totalLunas">Rp0</strong></div>
+    <div class="metric red"><small>Total tagihan belum lunas</small><strong id="totalBelum">Rp0</strong></div>
+    <div class="metric gold"><small>Total nominal terdata</small><strong id="totalNominal">Rp0</strong></div>
+  </section>
+
+  <section class="panel">
+    <h2>Ringkasan Metode Pembayaran</h2>
+    <div class="breakdown">
+      <div><small>Transfer / metode non-COD yang lunas</small><strong id="transferLunas">Rp0</strong></div>
+      <div><small>COD sudah lunas</small><strong id="codLunas">Rp0</strong></div>
+      <div><small>COD belum lunas / belum diterima</small><strong id="codBelum">Rp0</strong></div>
+    </div>
+    <p class="note">Perhitungan memakai satu nominal utama per peserta: hargaFinal, jika tidak tersedia nominalPembayaran, lalu estimasiNominal. Nominal lunas dan tagihan belum lunas dipisahkan agar tidak dihitung ganda. Periksa status dan metode pembayaran di data peserta jika hasil tidak sesuai catatan kas.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Rincian Keuangan Peserta</h2>
+    <div class="filters">
+      <input id="search" type="search" placeholder="Cari nama, toko, WA, atau kode registrasi..." disabled>
+      <select id="filterStatus" disabled>
+        <option value="semua">Semua status pembayaran</option>
+        <option value="lunas">Lunas</option>
+        <option value="belum">Belum lunas</option>
+      </select>
+      <select id="filterMetode" disabled>
+        <option value="semua">Semua metode pembayaran</option>
+        <option value="cod">COD</option>
+        <option value="noncod">Non-COD / transfer</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>KODE</th><th>NAMA PESERTA</th><th>NO. WA</th><th>METODE</th>
+          <th>NOMINAL</th><th>STATUS</th><th>KATEGORI</th>
+        </tr></thead>
+        <tbody id="rows"><tr><td colspan="7">Data peserta belum dimuat. Tekan “Tampilkan Data Peserta”.</td></tr></tbody>
+      </table>
+    </div>
+    <p id="tableSummary" class="note">Data peserta belum dimuat.</p>
+  </section>
+  <footer>Sumber data: Firebase Firestore • Koleksi peserta</footer>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={
+  apiKey:"AIzaSyBL_AE-ckPgJOhJX4xUYC04nBvfPdNDppQ",
+  authDomain:"register-peserta.firebaseapp.com",
+  projectId:"register-peserta",
+  storageBucket:"register-peserta.firebasestorage.app",
+  messagingSenderId:"983090504866",
+  appId:"1:983090504866:web:7879b0784b9fecad4863fb"
+};
+if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore();
+const $=id=>document.getElementById(id);
+let records=[];
+let adminSiap=false;
+let pesertaDitampilkan=false;
+let sedangMemuat=false;
+
+function status(msg,error=false){
+  $('status').textContent=msg;
+  $('status').className='status show '+(error?'err':'ok');
+}
+function clean(v){return String(v==null?'':v).trim()}
+function upper(v){return clean(v).toUpperCase()}
+function rupiah(v){return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(v)||0)}
+function amountOf(p){
+  const raw=p.hargaFinal ?? p.nominalPembayaran ?? p.estimasiNominal ?? 0;
+  if(typeof raw==='number') return Number.isFinite(raw)?raw:0;
+  const n=Number(String(raw).replace(/[^\d-]/g,''));
+  return Number.isFinite(n)?n:0;
+}
+function paid(p){return upper(p.statusPembayaran)==='LUNAS'}
+function method(p){
+  const m=upper(p.metodePembayaran||p.metodeBayar||p.pembayaran||'');
+  return m.includes('COD')?'COD':(m||'NON-COD');
+}
+function freeParticipant(p){
+  const t=[p.tierRegistrasi,p.tierPembayaran,p.jenisRegistrasi,p.jenisPembayaran,p.tipeTiket,p.kategoriTiket].map(upper);
+  if(t.some(x=>['FREE','GRATIS','TIKET GRATIS'].includes(x))) return true;
+  return amountOf(p)===0;
+}
+function category(p){
+  if(freeParticipant(p)) return 'Gratis / Rp0';
+  return method(p)==='COD'?'COD':'Non-COD';
+}
+function renderSummary(list){
+  const total=list.length;
+  const nominal=list.reduce((s,p)=>s+amountOf(p),0);
+  const lunas=list.filter(paid);
+  const belum=list.filter(p=>!paid(p));
+  const totalLunas=lunas.reduce((s,p)=>s+amountOf(p),0);
+  const totalBelum=belum.reduce((s,p)=>s+amountOf(p),0);
+  const codLunas=lunas.filter(p=>method(p)==='COD').reduce((s,p)=>s+amountOf(p),0);
+  const codBelum=belum.filter(p=>method(p)==='COD').reduce((s,p)=>s+amountOf(p),0);
+  const transferLunas=lunas.filter(p=>method(p)!=='COD').reduce((s,p)=>s+amountOf(p),0);
+  $('totalPeserta').textContent=total;
+  $('totalLunas').textContent=rupiah(totalLunas);
+  $('totalBelum').textContent=rupiah(totalBelum);
+  $('totalNominal').textContent=rupiah(nominal);
+  $('transferLunas').textContent=rupiah(transferLunas);
+  $('codLunas').textContent=rupiah(codLunas);
+  $('codBelum').textContent=rupiah(codBelum);
+}
+function filteredRecords(){
+  const q=$('search').value.trim().toLowerCase();
+  const fs=$('filterStatus').value, fm=$('filterMetode').value;
+  return records.filter(p=>{
+    const hay=[p.kode,p.kodeRegistrasi,p.nomorRegistrasi,p._docId,p.nama,p.namaPeserta,p.toko,p.wa,p.noWa,p.nomorWhatsApp].map(clean).join(' ').toLowerCase();
+    if(q&&!hay.includes(q))return false;
+    if(fs==='lunas'&&!paid(p))return false;
+    if(fs==='belum'&&paid(p))return false;
+    if(fm==='cod'&&method(p)!=='COD')return false;
+    if(fm==='noncod'&&method(p)==='COD')return false;
+    return true;
+  });
+}
+function renderTable(){
+  const body=$('rows');
+  body.replaceChildren();
+  if(!pesertaDitampilkan){
+    const tr=document.createElement('tr'),td=document.createElement('td');
+    td.colSpan=7;td.textContent='Data peserta belum ditampilkan.';
+    tr.appendChild(td);body.appendChild(tr);
+    $('tableSummary').textContent='Data peserta belum dimuat.';
+    return;
+  }
+  const list=filteredRecords();
+  if(!list.length){
+    const tr=document.createElement('tr'),td=document.createElement('td');
+    td.colSpan=7;td.textContent='Tidak ada data yang sesuai.';
+    tr.appendChild(td);body.appendChild(tr);
+  }else list.forEach(p=>{
+    const tr=document.createElement('tr');
+    const values=[
+      clean(p.kode||p.kodeRegistrasi||p.nomorRegistrasi||p._docId||'-'),
+      clean(p.nama||p.namaPeserta||p.name||'-'),
+      clean(p.wa||p.noWa||p.nomorWhatsApp||'-'),
+      method(p),rupiah(amountOf(p)),paid(p)?'LUNAS':'BELUM LUNAS',category(p)
+    ];
+    values.forEach((v,i)=>{
+      const td=document.createElement('td');
+      if(i===5){
+        const b=document.createElement('span');b.className='badge '+(paid(p)?'paid':'unpaid');b.textContent=v;td.appendChild(b);
+      }else if(i===3){
+        const b=document.createElement('span');b.className='badge '+(method(p)==='COD'?'cod':'neutral');b.textContent=v;td.appendChild(b);
+      }else td.textContent=v;
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+  $('tableSummary').textContent='Menampilkan '+list.length+' dari '+records.length+' peserta.';
+}
+function setFiltersEnabled(enabled){
+  ['search','filterStatus','filterMetode'].forEach(id=>$(id).disabled=!enabled);
+}
+async function initAccess(){
+  $('togglePesertaBtn').disabled=true;
+  $('refreshBtn').disabled=true;
+  $('exportBtn').disabled=true;
+  status('Memeriksa akses Admin/Owner tanpa membaca koleksi peserta...');
+  try{
+    const user=await new Promise((resolve,reject)=>{
+      let unsub=auth.onAuthStateChanged(u=>{unsub();resolve(u)},reject);
+    });
+    if(!user){location.href='login-panitia.html';return;}
+    const roleSnap=await db.collection('users').doc(user.uid).get();
+    const role=roleSnap.exists?upper(roleSnap.data().role):'';
+    if(role!=='ADMIN'&&role!=='OWNER'){
+      status('Akses ditolak. Halaman ini khusus Admin atau Owner.',true);
+      return;
+    }
+    adminSiap=true;
+    records=[];
+    pesertaDitampilkan=false;
+    renderSummary([]);
+    renderTable();
+    setFiltersEnabled(false);
+    $('togglePesertaBtn').disabled=false;
+    $('togglePesertaBtn').textContent='Tampilkan Data Peserta';
+    status('Akses diterima. Data peserta belum dibaca dari Firebase.');
+  }catch(e){
+    console.error(e);
+    status('Gagal memeriksa akses: '+(e.message||e),true);
+  }
+}
+async function loadData(){
+  if(!adminSiap||sedangMemuat)return;
+  sedangMemuat=true;
+  $('togglePesertaBtn').disabled=true;
+  $('refreshBtn').disabled=true;
+  status('Memuat data peserta dari Firebase...');
+  try{
+    const snap=await db.collection('peserta').get();
+    records=snap.docs.map(d=>({...d.data(),_docId:d.id}));
+    pesertaDitampilkan=true;
+    renderSummary(records);
+    setFiltersEnabled(true);
+    renderTable();
+    $('togglePesertaBtn').textContent='Sembunyikan Data Peserta';
+    $('exportBtn').disabled=false;
+    status('Data keuangan berhasil dimuat: '+records.length+' peserta.');
+  }catch(e){
+    console.error(e);
+    status('Gagal memuat data: '+(e.message||e),true);
+  }finally{
+    sedangMemuat=false;
+    $('togglePesertaBtn').disabled=!adminSiap;
+    $('refreshBtn').disabled=!pesertaDitampilkan;
+  }
+}
+function hideParticipantData(){
+  records=[];
+  pesertaDitampilkan=false;
+  $('search').value='';
+  $('filterStatus').value='semua';
+  $('filterMetode').value='semua';
+  setFiltersEnabled(false);
+  renderSummary([]);
+  renderTable();
+  $('togglePesertaBtn').textContent='Tampilkan Data Peserta';
+  $('refreshBtn').disabled=true;
+  $('exportBtn').disabled=true;
+  status('Data peserta disembunyikan dari halaman. Data tidak dihapus dari Firebase.');
+}
+function exportCsv(){
+  if(!pesertaDitampilkan){
+    status('Tampilkan data peserta terlebih dahulu sebelum ekspor.',true);
+    return;
+  }
+  const list=filteredRecords();
+  const rows=[['Kode Registrasi','Nama Peserta','Toko','WhatsApp','Metode Pembayaran','Nominal','Status Pembayaran','Kategori']];
+  list.forEach(p=>rows.push([
+    p.kode||p.kodeRegistrasi||p.nomorRegistrasi||p._docId||'',
+    p.nama||p.namaPeserta||p.name||'',p.toko||'',
+    p.wa||p.noWa||p.nomorWhatsApp||'',method(p),amountOf(p),
+    paid(p)?'LUNAS':'BELUM LUNAS',category(p)
+  ]));
+  const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='laporan-keuangan-peserta.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('togglePesertaBtn').addEventListener('click',async()=>{
+  if(!adminSiap)return;
+  if(pesertaDitampilkan)hideParticipantData();
+  else await loadData();
+});
+$('refreshBtn').addEventListener('click',loadData);
+$('exportBtn').addEventListener('click',exportCsv);
+['search','filterStatus','filterMetode'].forEach(id=>{
+  $(id).addEventListener(id==='search'?'input':'change',()=>{
+    if(pesertaDitampilkan)renderTable();
+  });
+});
+initAccess();
+</script>
+</body>
+</html>
