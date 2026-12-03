@@ -27,6 +27,19 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // Registry acara dan pointer acara aktif. Pengunjung boleh membaca identitas acara aktif.
+    match /app_config/{configId} {
+      allow read: if configId == 'activeEvent' || isStaff();
+      allow create, update, delete: if isStaff();
+    }
+    match /events/{eventId} {
+      allow read: if true;
+      allow create, update, delete: if isStaff();
+      match /{subcollection}/{documentId} {
+        allow read, write: if isStaff();
+      }
+    }
+
     match /pengaturan/{docId} {
       // Public pages need to read event information and active ticket tiers.
       allow read: if docId == 'acara' || isStaff();
