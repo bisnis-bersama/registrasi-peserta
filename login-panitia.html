@@ -45,4 +45,6 @@ async function masuk(user){
 f.addEventListener('submit',async e=>{e.preventDefault();btn.disabled=true;btn.textContent='MEMERIKSA...';msg.style.display='none';
 try{const c=await auth.signInWithEmailAndPassword(email.value.trim(),password.value);await masuk(c.user)}
 catch(e){show(e.code==='auth/invalid-credential'?'Email atau password salah.':(e.message||'Login gagal.'));btn.disabled=false;btn.textContent='MASUK'}});
-</script></body></html>
+</script>
+<script src="event-runtime.js"></script>
+</body></html>

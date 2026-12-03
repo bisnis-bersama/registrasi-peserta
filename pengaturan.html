@@ -58,6 +58,18 @@ button:disabled{opacity:.6}.msg{display:none;margin-top:14px;padding:12px;border
       </div>
 
       <div class="section">
+        <div class="section-title">🎟️ JENIS TIKET TAMBAHAN (OPSIONAL)</div>
+        <div class="note">Satu tiket per baris dengan format: Nama | Harga | Tanggal Mulai (YYYY-MM-DD) | Tanggal Selesai (YYYY-MM-DD) | Kuota | Keterangan. Contoh: VIP | 350000 | 2026-12-01 | 2026-12-20 | 50 | Termasuk merchandise. Tiket Early Bird, Normal, dan COD di bawah tetap tersedia.</div>
+        <label for="ticketPackagesText">Daftar tiket tambahan</label>
+        <textarea id="ticketPackagesText" rows="5" placeholder="VIP | 350000 | 2026-12-01 | 2026-12-20 | 50 | Termasuk merchandise"></textarea>
+      </div>
+      <div class="section">
+        <div class="section-title">🎁 BENEFIT PESERTA</div>
+        <div class="note">Tulis satu benefit per baris. Daftar ini akan ditampilkan pada halaman utama dan halaman terkait acara.</div>
+        <label for="benefitItemsText">Daftar benefit</label>
+        <textarea id="benefitItemsText" rows="5" placeholder="Kaos acara&#10;Makan siang&#10;Doorprize"></textarea>
+      </div>
+      <div class="section">
         <div class="section-title">💰 HARGA TIKET PESERTA</div>
         <div class="note">Peserta tidak memilih tier. Sistem menentukan tier berdasarkan tanggal. Harga saat registrasi adalah estimasi; harga final dihitung ulang saat pembayaran.</div>
         <div class="tier">
@@ -146,7 +158,7 @@ const ids = [
   'tier3Harga','tier3Mulai','tier3Selesai',
   'codHarga','wa','benefit','pemberiBenefit',
   'petugasRegistrasi','petugasScan','petugasPembayaran',
-  'petugasApproval','pamflet','status'
+  'petugasApproval','pamflet','status','ticketPackagesText','benefitItemsText'
 ];
 let slideUrls = [];
 let removeExistingSlides = false;
@@ -196,6 +208,10 @@ function applySettings(data) {
   setVal('tanggal', pick(data, 'tanggalAcara', 'tanggal'));
   setVal('wa', pick(data, 'wa', 'nomorWa'));
   setVal('status', pick(data, 'statusPendaftaran', 'status') || 'DIBUKA');
+  const packages = Array.isArray(data.ticketPackages) ? data.ticketPackages : [];
+  setVal('ticketPackagesText', packages.map(t => [t.nama||t.name||'',t.harga||t.price||'',t.mulai||'',t.selesai||'',t.kuota||'',t.keterangan||t.description||''].join(' | ')).join('\\n'));
+  const benefits = Array.isArray(data.benefitItems) ? data.benefitItems : String(data.benefit||'').split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean);
+  setVal('benefitItemsText', benefits.map(x => typeof x === 'string' ? x : (x.nama||x.name||'')).filter(Boolean).join('\\n'));
   slideUrls = Array.isArray(data.slideUrls) ? data.slideUrls : [];
   if ($('slideUrlsText')) $('slideUrlsText').value = slideUrls.join('\n');
   removeExistingSlides = false;
@@ -250,6 +266,11 @@ $('form').addEventListener('submit', async event => {
     // Mode tanpa upload gambar: pertahankan slideUrls yang sudah tersimpan.
     // Jika tombol hapus slide ditekan, slideUrls tetap kosong dan akan disimpan.
     slideUrls = $('slideUrlsText').value.split(/\n+/).map(x => x.trim()).filter(x => /^https?:\/\//i.test(x));
+    body.ticketPackages = $('ticketPackagesText').value.split(/\\n+/).map(line => line.trim()).filter(Boolean).map(line => {
+      const [nama,harga,mulai,selesai,kuota,keterangan] = line.split('|').map(x=>String(x||'').trim());
+      return {id: nama.toLowerCase().replace(/[^a-z0-9]+/g,'-'), nama, harga: toNumber(harga), mulai, selesai, kuota: toNumber(kuota), keterangan};
+    }).filter(t => t.nama && t.harga > 0);
+    body.benefitItems = $('benefitItemsText').value.split(/\\n+/).map(x=>x.trim()).filter(Boolean);
     body.slideUrls = slideUrls;
     body.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
     body.updatedBy = user.uid;
@@ -273,7 +294,7 @@ $('form').addEventListener('submit', async event => {
     const verify = await SETTINGS_REF.get();
     if (!verify.exists) throw new Error('Dokumen tidak ditemukan setelah proses penyimpanan.');
     applySettings(verify.data());
-    show('Berhasil menyimpan pengaturan ke Firestore: pengaturan/acara.', true);
+    show('Berhasil menyimpan pengaturan acara, tiket, dan benefit ke Firestore.', true);
   } catch (error) {
     console.error('Gagal menyimpan pengaturan:', error);
     show('Gagal menyimpan: ' + (error.code ? error.code + ' — ' : '') + (error.message || error), false);
@@ -310,5 +331,7 @@ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
     show('Gagal memeriksa sesi Firebase: ' + (error.message || error), false);
   });
 </script>
+
+<script src="event-runtime.js"></script>
 </body>
 </html>

@@ -31,3 +31,22 @@ HALAMAN UTAMA DINAMIS (PEMBARUAN)
 - Buat acara baru akan memulai identitas visual, kontak, benefit, logo, dan gambar publikasi dalam keadaan kosong. Tarif tiket dan konfigurasi lain yang dapat menjadi template tetap disalin dari pengaturan saat ini.
 - Perubahan pada pengaturan/acara akan muncul otomatis di halaman utama yang sedang dibuka.
 - Catatan: halaman registrasi, peserta, pembayaran, dan laporan belum seluruhnya diisolasi per eventId. Jangan menjalankan beberapa acara bersamaan sampai migrasi data per acara selesai.
+
+
+## Pembaruan konsistensi data acara (Event Manager)
+
+- Ditambahkan `event-runtime.js` untuk membaca pengaturan acara aktif dari `pengaturan/acara` dan menerapkan nama acara, penyelenggara, logo, warna tema, serta identitas generik pada halaman operasional.
+- Seluruh 23 halaman selain `index.html` memuat runtime identitas acara. `index.html` menggunakan renderer dinamis yang sudah ada.
+- Pengaturan acara kini menyediakan daftar tiket tambahan (format satu tiket per baris: `Nama | Harga | Mulai | Selesai | Kuota | Keterangan`) dan daftar benefit (satu benefit per baris).
+- Halaman utama menampilkan tiket tambahan, periode, kuota, keterangan, dan benefit dari pengaturan.
+- Registrasi publik menghitung harga dari tiket tambahan yang sedang berlaku sebelum tier Early Bird/Normal/COD, dan menyimpan ID tiket serta ID acara pada data peserta.
+- Registrasi COD menyimpan ID dan nama acara jika tersedia.
+- Identitas dan warna tema diterapkan pada halaman internal tanpa mengubah alur kerja spesifik masing-masing halaman.
+
+### Catatan validasi dan batasan
+
+- JavaScript inline yang diperbarui telah diperiksa sintaksnya; satu blok lama di `peserta.html` memakai pola template HTML cetak yang tidak lolos pemeriksaan sederhana Node, bukan perubahan baru.
+- Belum dilakukan uji integrasi langsung terhadap Firebase project.
+- Kuota tiket saat ini ditampilkan sebagai informasi, belum menjadi pembatas transaksi atomik.
+- Migrasi data lama dan pemisahan seluruh query peserta, transaksi, RAB, serta undian berdasarkan `eventId` masih perlu tahap lanjutan. Sampai itu selesai, jangan menjalankan beberapa event bersamaan dengan koleksi peserta/transaksi yang sama.
+- Pastikan Firestore Rules dan Storage Rules yang sesuai telah dipublikasikan sebelum deployment.

@@ -68,4 +68,6 @@ const toast=document.getElementById('toast');let timer;function notify(t){toast.
 document.getElementById('search').addEventListener('input',e=>{let q=e.target.value.toLowerCase().trim(),n=0;document.querySelectorAll('.card').forEach(c=>{let show=(c.innerText+' '+c.dataset.search).toLowerCase().includes(q);c.style.display=show?'':'none';if(show)n++});document.getElementById('empty').style.display=n?'none':'block'});
 document.getElementById('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(buildWhatsAppText());notify('Susunan berhasil disalin untuk WhatsApp.')}catch(e){let t=document.createElement('textarea');t.value=buildWhatsAppText();document.body.appendChild(t);t.select();let ok=document.execCommand('copy');t.remove();notify(ok?'Susunan berhasil disalin.':'Gagal menyalin otomatis.')}});
 let expanded=true;document.getElementById('expandBtn').addEventListener('click',()=>{expanded=!expanded;document.querySelectorAll('.body').forEach(b=>b.style.display=expanded?'':'none');document.getElementById('expandBtn').textContent=expanded?'Sembunyikan Tugas':'Tampilkan Semua Tugas'});
-</script></body></html>
+</script>
+<script src="event-runtime.js"></script>
+</body></html>

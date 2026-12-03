@@ -126,7 +126,7 @@ function formatTanggal(value){if(value===undefined||value===null||String(value).
 function formatRupiah(value){if(value===undefined||value===null||String(value).trim()==='')return '-';const raw=String(value).replace(/[^0-9]/g,'');return raw?'Rp '+Number(raw).toLocaleString('id-ID'):'-'}
 function nilaiAngka(value){const n=Number(String(value??'').replace(/[^0-9]/g,''));return Number.isFinite(n)&&n>0?n:0}
 function tanggalHariIniWIB(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
-function ambilHargaTiket(data){const today=tanggalHariIniWIB();const tiers=[{nama:'EARLY BIRD',harga:data.tier1Harga,mulai:data.tier1Mulai,selesai:data.tier1Selesai},{nama:'NORMAL',harga:data.tier2Harga,mulai:data.tier2Mulai,selesai:data.tier2Selesai},{nama:'COD',harga:data.tier3Harga,mulai:data.tier3Mulai,selesai:data.tier3Selesai}];for(const t of tiers){const harga=nilaiAngka(t.harga),mulai=String(t.mulai||'').slice(0,10),selesai=String(t.selesai||'').slice(0,10);if(harga&&/^\d{4}-\d{2}-\d{2}$/.test(mulai)&&/^\d{4}-\d{2}-\d{2}$/.test(selesai)&&today>=mulai&&today<=selesai)return{harga,nama:t.nama}}const fallback=nilaiAngka(data.tiket)||nilaiAngka(data.hargaTiket)||nilaiAngka(data.harga)||nilaiAngka(data.tier1Harga)||nilaiAngka(data.tier2Harga)||nilaiAngka(data.tier3Harga);if(fallback)return{harga:fallback,nama:'Harga tiket'};const cod=nilaiAngka(data.codHarga);return cod?{harga:cod,nama:'COD — hari acara'}:{harga:0,nama:''}}
+function ambilHargaTiket(data){const today=tanggalHariIniWIB();const tiers=[...(Array.isArray(data.ticketPackages)?data.ticketPackages.map(t=>({nama:t.nama||t.name||'TIKET',harga:t.harga||t.price,mulai:t.mulai,selesai:t.selesai})):[]),{nama:'EARLY BIRD',harga:data.tier1Harga,mulai:data.tier1Mulai,selesai:data.tier1Selesai},{nama:'NORMAL',harga:data.tier2Harga,mulai:data.tier2Mulai,selesai:data.tier2Selesai},{nama:'COD',harga:data.tier3Harga,mulai:data.tier3Mulai,selesai:data.tier3Selesai}];for(const t of tiers){const harga=nilaiAngka(t.harga),mulai=String(t.mulai||'').slice(0,10),selesai=String(t.selesai||'').slice(0,10);if(harga&&/^\d{4}-\d{2}-\d{2}$/.test(mulai)&&/^\d{4}-\d{2}-\d{2}$/.test(selesai)&&today>=mulai&&today<=selesai)return{harga,nama:t.nama}}const fallback=nilaiAngka(data.tiket)||nilaiAngka(data.hargaTiket)||nilaiAngka(data.harga)||nilaiAngka(data.tier1Harga)||nilaiAngka(data.tier2Harga)||nilaiAngka(data.tier3Harga);if(fallback)return{harga:fallback,nama:'Harga tiket'};const cod=nilaiAngka(data.codHarga);return cod?{harga:cod,nama:'COD — hari acara'}:{harga:0,nama:''}}
 
 let slideTimer=null,slideIndex=0,slideTouchStartX=0,nomorPanitiaWA='';
 const SLIDE_DEFAULT=Array.from({length:10},(_,i)=>`gambar${i+11}.png`);
@@ -147,26 +147,7 @@ function renderSlider(urls){
 }
 function goToSlide(index){const track=document.getElementById('slideTrack');if(!track)return;const slides=Array.from(track.querySelectorAll('.slide'));if(slides.length<2)return;slideIndex=(index+slides.length)%slides.length;slides.forEach((el,i)=>el.classList.toggle('active',i===slideIndex));document.querySelectorAll('#slideDots .slide-dot').forEach((el,i)=>el.classList.toggle('active',i===slideIndex))}
 
-function renderTierHarga(data){const today=tanggalHariIniWIB();const tiers = [
-  {
-    nama: 'EARLY BIRD',
-    harga: data.tier1Harga,
-    mulai: data.tier1Mulai,
-    selesai: data.tier1Selesai
-  },
-  {
-    nama: 'NORMAL',
-    harga: data.tier2Harga,
-    mulai: data.tier2Mulai,
-    selesai: data.tier2Selesai
-  },
-  {
-    nama: 'COD',
-    harga: data.tier3Harga,
-    mulai: data.tier3Mulai,
-    selesai: data.tier3Selesai
-  }
-];const list=document.getElementById('tierList');if(!list)return;list.innerHTML=tiers.map(t=>{const p=nilaiAngka(t.harga),mulai=String(t.mulai||'').slice(0,10),selesai=String(t.selesai||'').slice(0,10);if(!p)return '';const valid=/^\d{4}-\d{2}-\d{2}$/.test(mulai)&&/^\d{4}-\d{2}-\d{2}$/.test(selesai);let status='Tanggal belum lengkap',current=false;if(valid){if(today<mulai)status='Akan datang';else if(today>selesai)status='Berakhir';else{status='Sedang berlaku';current=true}}return `<div class="tier-card ${current?'current':''}"><div class="tier-name">${escapeHtml(t.nama)}</div><div class="tier-price">${escapeHtml(formatRupiah(p))}</div><div class="tier-date">${valid?escapeHtml(formatTanggal(mulai))+' – '+escapeHtml(formatTanggal(selesai)):'Tanggal belum diatur'}</div><span class="tier-state">${status}</span></div>`}).filter(Boolean).join('');if(!list.innerHTML)list.innerHTML='<div class="desc">Jadwal harga tiket belum diatur.</div>'}
+function renderTierHarga(data){const today=tanggalHariIniWIB();const tiers=[...(Array.isArray(data.ticketPackages)?data.ticketPackages.map(t=>({nama:t.nama||t.name||'TIKET',harga:t.harga||t.price,mulai:t.mulai,selesai:t.selesai,kuota:t.kuota,keterangan:t.keterangan})):[]),{nama:'EARLY BIRD',harga:data.tier1Harga,mulai:data.tier1Mulai,selesai:data.tier1Selesai},{nama:'NORMAL',harga:data.tier2Harga,mulai:data.tier2Mulai,selesai:data.tier2Selesai},{nama:'COD',harga:data.tier3Harga,mulai:data.tier3Mulai,selesai:data.tier3Selesai}];const list=document.getElementById('tierList');if(!list)return;list.innerHTML=tiers.map(t=>{const p=nilaiAngka(t.harga),mulai=String(t.mulai||'').slice(0,10),selesai=String(t.selesai||'').slice(0,10);if(!p)return '';const valid=/^\\d{4}-\\d{2}-\\d{2}$/.test(mulai)&&/^\\d{4}-\\d{2}-\\d{2}$/.test(selesai);let status='Tanggal belum lengkap',current=false;if(valid){if(today<mulai)status='Akan datang';else if(today>selesai)status='Berakhir';else{status='Sedang berlaku';current=true}}return `<div class="tier-card ${current?'current':''}"><div class="tier-name">${escapeHtml(t.nama)}</div><div class="tier-price">${escapeHtml(formatRupiah(p))}</div><div class="tier-date">${valid?escapeHtml(formatTanggal(mulai))+' – '+escapeHtml(formatTanggal(selesai)):'Tanggal belum diatur'}</div>${t.kuota?`<div class="tier-date">Kuota: ${escapeHtml(t.kuota)}</div>`:''}${t.keterangan?`<div class="tier-date">${escapeHtml(t.keterangan)}</div>`:''}<span class="tier-state">${status}</span></div>`}).filter(Boolean).join('');if(!list.innerHTML)list.innerHTML='<div class="desc">Jadwal harga tiket belum diatur.</div>'}
 
 function setText(id,value,fallback=''){const el=document.getElementById(id);if(el)el.textContent=String(value??'').trim()||fallback;}
 function tampilkanPengaturan(data){if(!data)return;renderSlider(data.slideUrls||data.slideGambar||[]);
@@ -230,5 +211,6 @@ function muatPengaturan(){renderSlider([]);db.collection('pengaturan').doc('acar
 function hubungiAdminWA(){const nama=document.getElementById('namaPeserta').value.trim(),wa=document.getElementById('waPeserta').value.trim();if(!nama||!wa){alert('Silakan isi nama dan nomor WhatsApp terlebih dahulu.');return}if(!nomorPanitiaWA){alert('Nomor WhatsApp panitia belum diatur oleh admin.');return}const pesan='Assalamualaikum Panitia, saya ingin meminta pengiriman ulang bukti registrasi dan QR Code.\n\nNama peserta: '+nama+'\nNomor WhatsApp saat mendaftar: '+wa;const tujuan=String(nomorPanitiaWA||'').replace(/\D/g,'');window.open('https://wa.me/'+tujuan+'?text='+encodeURIComponent(pesan),'_blank','noopener')}
 document.addEventListener('DOMContentLoaded',muatPengaturan);
 </script>
+
 </body>
 </html>
