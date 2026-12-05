@@ -321,12 +321,9 @@ async function prosesKode(kode){
         _docId: snap.id,
         kode: data.kode || data.kodeRegistrasi || data.kodePendaftaran || snap.id
       };
-      const bayar = String(data.statusPembayaran || 'BELUM LUNAS').trim().toUpperCase();
       const hadir = String(data.statusKehadiran || 'BELUM HADIR').trim().toUpperCase();
 
-      // Peserta yang belum lunas tidak dipindahkan ke tab Sudah Hadir.
-      if (bayar !== 'LUNAS') return { mode: 'belum-lunas', peserta };
-
+      // Tiket GRATIS: seluruh peserta terdaftar dapat check-in tanpa pemeriksaan pembayaran.
       // Jika sudah hadir, cukup tampilkan data tanpa mengubahnya lagi.
       if (hadir === 'HADIR' || hadir === 'SUDAH HADIR') {
         return { mode: 'sudah', peserta };
@@ -357,19 +354,9 @@ async function prosesKode(kode){
 
     await tutupKamera();
 
-    if (hasil.mode === 'belum-lunas') {
-      tampil(`<div class="title">❌ PEMBAYARAN BELUM LUNAS</div>
-        <div>Check-in tidak dilakukan. Peserta harus melunasi pembayaran terlebih dahulu.</div>
-        <div class="row"><span>Kode Registrasi</span><b>${esc(hasil.peserta.kode || '-')}</b></div>
-        <div class="row"><span>Nama Peserta</span><b>${esc(hasil.peserta.nama || '-')}</b></div>
-        <div class="row"><span>Status Pembayaran</span><b><span class="status belum">BELUM LUNAS</span></b></div>`, 'err');
-      setGuide('❌ PEMBAYARAN BELUM LUNAS', 'error');
-      return;
-    }
-
     tampilData(hasil.peserta, hasil.mode);
     if (hasil.mode === 'berhasil') {
-      setGuide('✓ PEMBAYARAN LUNAS — PESERTA DIPINDAHKAN KE SUDAH HADIR', 'ready');
+      setGuide('✓ TIKET GRATIS — PESERTA BERHASIL CHECK-IN', 'ready');
     } else {
       setGuide('✓ PESERTA SUDAH ADA DI TAB SUDAH HADIR', 'ready');
     }
@@ -384,7 +371,6 @@ async function prosesKode(kode){
 }
 
 function tampilData(p, mode){
-  const bayar = String(p.statusPembayaran || 'BELUM LUNAS').trim().toUpperCase();
   const hadir = String(p.statusKehadiran || 'BELUM HADIR').trim().toUpperCase();
   const benefit = String(p.statusBenefit || 'BELUM DIAMBIL').trim().toUpperCase();
   let cls = 'ok', title = '✓ PESERTA BERHASIL HADIR', pesanBenefit = '';
@@ -409,7 +395,7 @@ function tampilData(p, mode){
   tampil(`
     <div class="title">${title}</div>
     <div style="font-size:15px;font-weight:700;margin-bottom:12px">
-      ${mode === 'sudah' ? 'Pemindaian ulang terdeteksi.' : 'Pembayaran lunas dan check-in berhasil disimpan.'}
+      ${mode === 'sudah' ? 'Pemindaian ulang terdeteksi.' : 'Registrasi gratis dan check-in berhasil disimpan.'}
     </div>
     <div class="row"><span>Kode Registrasi</span><b>${esc(p.kode || '-')}</b></div>
     <div class="row"><span>Nama Peserta</span><b>${esc(p.nama || '-')}</b></div>
@@ -418,11 +404,7 @@ function tampilData(p, mode){
     <div class="row"><span>No. WhatsApp</span><b>${esc(p.wa || p.noWhatsApp || '-')}</b></div>
     <div class="row"><span>Email</span><b>${esc(p.email || '-')}</b></div>
     <div class="row"><span>Ukuran Kaos</span><b>${esc(p.ukuran || '-')}</b></div>
-    <div class="row"><span>Status Pembayaran</span><b><span class="status ${bayar === 'LUNAS' ? 'lunas' : 'belum'}">${esc(bayar)}</span></b></div>
-    <div class="row"><span>Nominal Pembayaran</span><b>${p.nominalPembayaran ? rupiah(p.nominalPembayaran) : '-'}</b></div>
-    <div class="row"><span>Tier Registrasi</span><b>${esc(p.tierRegistrasi || '-')}</b></div>
-    <div class="row"><span>Estimasi Saat Daftar</span><b>${p.estimasiHarga ? rupiah(p.estimasiHarga) : '-'}</b></div>
-    <div class="row"><span>Tier Pembayaran</span><b>${esc(p.tierPembayaran || '-')}</b></div>
+    <div class="row"><span>Status Tiket</span><b><span class="status lunas">GRATIS</span></b></div>
     <div class="row"><span>Status Kehadiran</span><b><span class="status ${hadir === 'HADIR' ? 'hadir' : 'belumhadir'}">${esc(hadir)}</span></b></div>
     <div class="row"><span>Jam Check-in</span><b>${esc(p.jamCheckIn || p.jamCheckin || '-')}</b></div>
     ${pesanBenefit}
