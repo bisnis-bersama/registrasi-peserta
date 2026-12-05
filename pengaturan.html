@@ -40,50 +40,10 @@ button:disabled{opacity:.6}.msg{display:none;margin-top:14px;padding:12px;border
       </div>
 
       <div class="section">
-        <div class="section-title">💰 HARGA TIKET PESERTA</div>
-        <div class="note">Peserta tidak memilih tier. Sistem menentukan tier berdasarkan tanggal. Harga saat registrasi adalah estimasi; harga final dihitung ulang saat pembayaran.</div>
-        <div class="tier">
-          <h3>EARLY BIRD</h3><small>Harga tahap pertama</small>
-          <div class="grid"><div><label for="tier1Harga">Harga (Rp)</label><input id="tier1Harga" inputmode="numeric" placeholder="150000"></div><div><label for="tier1Mulai">Mulai</label><input id="tier1Mulai" type="date"></div></div>
-          <label for="tier1Selesai">Selesai</label><input id="tier1Selesai" type="date">
-        </div>
-        <div class="tier">
-          <h3>NORMAL</h3><small>Harga tahap kedua</small>
-          <div class="grid"><div><label for="tier2Harga">Harga (Rp)</label><input id="tier2Harga" inputmode="numeric" placeholder="200000"></div><div><label for="tier2Mulai">Mulai</label><input id="tier2Mulai" type="date"></div></div>
-          <label for="tier2Selesai">Selesai</label><input id="tier2Selesai" type="date">
-        </div>
-        <div class="tier">
-          <h3>COD</h3><small>Harga tahap ketiga</small>
-          <div class="grid"><div><label for="tier3Harga">Harga (Rp)</label><input id="tier3Harga" inputmode="numeric" placeholder="300000"></div><div><label for="tier3Mulai">Mulai</label><input id="tier3Mulai" type="date"></div></div>
-          <label for="tier3Selesai">Selesai</label><input id="tier3Selesai" type="date">
-        </div>
-        <div class="tier">
-          <h3>COD — HARI ACARA</h3><small>Khusus peserta yang membayar langsung di lokasi pada hari acara.</small>
-          <label for="codHarga">Harga COD (Rp)</label><input id="codHarga" inputmode="numeric" placeholder="400000">
-        </div>
-      </div>
-
-      <div class="section">
-        <div class="section-title">📞 KONTAK & BENEFIT</div>
-        <label for="wa">Nomor WhatsApp Panitia</label><input id="wa">
-        <label for="benefit">Benefit Peserta</label><textarea id="benefit"></textarea>
-        <label for="pemberiBenefit">Pemberi Benefit</label><input id="pemberiBenefit">
-      </div>
-
-      <div class="section">
-        <div class="section-title">👤 PETUGAS</div>
-        <div class="grid">
-          <div><label for="petugasRegistrasi">Petugas Registrasi</label><input id="petugasRegistrasi"></div>
-          <div><label for="petugasScan">Petugas Scan</label><input id="petugasScan"></div>
-          <div><label for="petugasPembayaran">Petugas Pembayaran / COD</label><input id="petugasPembayaran"></div>
-          <div><label for="petugasApproval">Petugas Approval</label><input id="petugasApproval"></div>
-        </div>
-      </div>
-
-      <div class="section">
         <div class="section-title">🖼️ PUBLIKASI</div>
-        <label for="slideFiles">Slide Gambar (tidak diunggah pada mode ini)</label><input id="slideFiles" type="file" accept="image/*" multiple disabled>
-        <div class="note">Mode ini menyimpan pengaturan tanpa mengunggah gambar. Slide lama tetap dipertahankan. Untuk menghapus daftar slide lama, gunakan tombol hapus lalu simpan.</div>
+        <label for="slideFiles">Upload Gambar Slide Promo</label><input id="slideFiles" type="file" accept="image/*" multiple>
+        <div class="note">Gambar dikompres di browser dan disimpan sebagai Base64 di Firestore (pengaturan/acara), tanpa Firebase Storage. Maksimal 5 gambar; total Base64 dibatasi agar ukuran dokumen tetap aman.</div>
+        <div id="slidePreview" class="grid" style="margin-top:12px"></div>
         <div id="slideList" class="small">Memuat status slide...</div>
         <button type="button" id="clearSlides" style="background:#eee;margin-top:8px">HAPUS DAFTAR SLIDE TERSIMPAN</button>
         <label for="pamflet">Link Pamflet / Poster</label><input id="pamflet" type="url" placeholder="https://...">
@@ -93,7 +53,7 @@ button:disabled{opacity:.6}.msg{display:none;margin-top:14px;padding:12px;border
 
       <button type="submit" id="btn">SIMPAN PENGATURAN</button>
       <div id="msg" class="msg"></div>
-      <div class="note"><b>Aturan:</b> tanggal daftar hanya menentukan estimasi. Harga final mengikuti tier pada tanggal pembayaran. COD memakai harga COD yang disetel di sini.</div>
+      <div class="note"><b>Informasi:</b> Acara GRATIS dan tidak memungut biaya pendaftaran. Gambar slide promo disimpan sebagai Base64 di Firestore.</div>
     </form>
   </div>
   <a href="index-admin.html" class="back">← Kembali ke Dashboard Admin</a>
@@ -102,7 +62,7 @@ button:disabled{opacity:.6}.msg{display:none;margin-top:14px;padding:12px;border
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyCqbU5GLYNYN5cp8kg8VhBYGa68tZ7ztfc",
@@ -116,17 +76,12 @@ const firebaseConfig = {
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 const auth = firebase.auth();
-const storage = firebase.storage();
 const SETTINGS_REF = db.collection("pengaturan").doc("acara");
 
 const ids = [
   'judul','deskripsi','tanggal','waktu','lokasi',
-  'tier1Harga','tier1Mulai','tier1Selesai',
-  'tier2Harga','tier2Mulai','tier2Selesai',
-  'tier3Harga','tier3Mulai','tier3Selesai',
-  'codHarga','wa','benefit','pemberiBenefit',
-  'petugasRegistrasi','petugasScan','petugasPembayaran',
-  'petugasApproval','pamflet','status'
+  'wa','benefit','pemberiBenefit',
+  'petugasRegistrasi','petugasScan','petugasApproval','pamflet','status'
 ];
 let slideUrls = [];
 let removeExistingSlides = false;
@@ -153,8 +108,64 @@ function pick(data, ...keys) {
 }
 function renderSlides() {
   $('slideList').textContent = slideUrls.length
-    ? 'Slide tersimpan: ' + slideUrls.length + ' gambar.'
+    ? 'Slide tersimpan: ' + slideUrls.length + ' gambar Base64.'
     : 'Belum ada gambar slide tersimpan.';
+  const preview = $('slidePreview');
+  if (preview) {
+    preview.replaceChildren();
+    slideUrls.forEach((src, i) => {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'border:1px solid #eee;border-radius:10px;padding:7px;min-width:0';
+      const img = document.createElement('img');
+      img.src = src; img.alt = 'Slide promo ' + (i + 1);
+      img.style.cssText = 'width:100%;height:120px;object-fit:contain;background:#f5f5f5;border-radius:7px';
+      const label = document.createElement('div');
+      label.className = 'small'; label.textContent = 'Slide ' + (i + 1);
+      wrap.append(img, label); preview.appendChild(wrap);
+    });
+  }
+}
+function readAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('Gagal membaca file ' + file.name));
+    reader.readAsDataURL(file);
+  });
+}
+async function compressImage(file) {
+  if (!file.type.startsWith('image/')) throw new Error(file.name + ' bukan file gambar.');
+  const dataUrl = await readAsDataURL(file);
+  const image = await new Promise((resolve, reject) => {
+    const img = new Image(); img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Gambar tidak dapat dibuka: ' + file.name));
+    img.src = dataUrl;
+  });
+  const scale = Math.min(1, 1400 / Math.max(image.width, image.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  let quality = 0.78, result = canvas.toDataURL('image/jpeg', quality);
+  while (result.length > 175000 && quality > 0.42) {
+    quality -= 0.08; result = canvas.toDataURL('image/jpeg', quality);
+  }
+  if (result.length > 175000) throw new Error('Gambar ' + file.name + ' masih terlalu besar setelah kompresi.');
+  return result;
+}
+async function processSlideFiles(files) {
+  const selected = Array.from(files || []);
+  if (!selected.length) return;
+  if (slideUrls.length + selected.length > 5) throw new Error('Maksimal 5 gambar slide promo.');
+  const additions = [];
+  for (const file of selected) additions.push(await compressImage(file));
+  if (slideUrls.concat(additions).reduce((n, x) => n + x.length, 0) > 800000)
+    throw new Error('Total gambar Base64 terlalu besar. Kurangi jumlah atau ukuran gambar.');
+  slideUrls = slideUrls.concat(additions);
+  removeExistingSlides = false;
+  renderSlides();
 }
 async function requireStaff(user) {
   // Role dibaca dari sesi login seperti yang disimpan oleh login.html.
@@ -176,7 +187,7 @@ function applySettings(data) {
   setVal('tanggal', pick(data, 'tanggalAcara', 'tanggal'));
   setVal('wa', pick(data, 'wa', 'nomorWa'));
   setVal('status', pick(data, 'statusPendaftaran', 'status') || 'DIBUKA');
-  slideUrls = Array.isArray(data.slideUrls) ? data.slideUrls : [];
+  slideUrls = Array.isArray(data.slideUrls) ? data.slideUrls : (Array.isArray(data.slideBase64) ? data.slideBase64 : []);
   removeExistingSlides = false;
   renderSlides();
 }
@@ -205,6 +216,18 @@ $('clearSlides').addEventListener('click', () => {
   show('Daftar slide akan dihapus dari pengaturan saat Anda menekan Simpan Pengaturan.', true);
 });
 
+$('slideFiles').addEventListener('change', async () => {
+  const input = $('slideFiles');
+  try {
+    await processSlideFiles(input.files);
+    show('Gambar berhasil diproses. Tekan Simpan Pengaturan untuk menyimpan ke Firestore.', true);
+  } catch (error) {
+    show(error.message || String(error), false);
+  } finally {
+    input.value = '';
+  }
+});
+
 $('form').addEventListener('submit', async event => {
   event.preventDefault();
   const button = $('btn');
@@ -221,16 +244,12 @@ $('form').addEventListener('submit', async event => {
     body.tanggalAcara = body.tanggal;
     body.statusPendaftaran = body.status;
 
-    ['tier1Harga','tier2Harga','tier3Harga','codHarga'].forEach(key => {
-      body[key] = toNumber(body[key]);
+    body.slideUrls = slideUrls; // Array data:image/jpeg;base64,...
+    ['tier1Harga','tier1Mulai','tier1Selesai','tier2Harga','tier2Mulai','tier2Selesai',
+     'tier3Harga','tier3Mulai','tier3Selesai','codHarga','petugasPembayaran'].forEach(key => {
+      body[key] = firebase.firestore.FieldValue.delete();
     });
-
-    // Mode tanpa upload gambar: pertahankan slideUrls yang sudah tersimpan.
-    // Jika tombol hapus slide ditekan, slideUrls tetap kosong dan akan disimpan.
-    $('slideFiles').value = '';
-    show('Menyimpan pengaturan tanpa mengunggah gambar...', true);
-
-    body.slideUrls = slideUrls;
+    show('Menyimpan pengaturan dan gambar Base64 ke Firestore...', true);
     body.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
     body.updatedBy = user.uid;
 
