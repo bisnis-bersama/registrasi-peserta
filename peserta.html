@@ -2,33 +2,30 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Data Peserta & Approval Pembayaran — DPD TESPOIN Majalengka</title>
+<title>Data Peserta — DPD TESPOIN Majalengka</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f4f4;color:#222;font-family:Arial,Helvetica,sans-serif}.wrap{max-width:1100px;margin:auto;padding:18px}.card{background:#fff;border-radius:18px;padding:22px;box-shadow:0 5px 24px #00000010;margin-bottom:18px}h1{font-size:25px;margin:0 0 7px}.sub{color:#777;margin-bottom:20px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.stat{padding:17px 10px;border-radius:14px;text-align:center;background:#eee}.stat span{font-size:13px}.stat b{display:block;font-size:30px;margin-top:5px}.wait{background:#fff1c4!important;color:#866600!important}.ok{background:#d8f6e2!important;color:#087b25!important}.hadir{background:#dceeff!important;color:#07558a!important}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}.tabs button,.btn{border:0;border-radius:10px;padding:12px;font-weight:800;cursor:pointer;background:#f5c400;color:#111}.tabs button{background:#ddd}.tabs button.active{background:#111;color:#f5c400}.search{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin-bottom:14px;font-size:15px}.backup-actions{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 14px}.backup-actions button{border:0;border-radius:10px;padding:12px 15px;font-weight:800;cursor:pointer;background:#f5c400;color:#111}.backup-actions .backup-pdf{background:#222;color:#fff}.hadir-actions{display:none;gap:9px;align-items:center;flex-wrap:wrap;margin:0 0 14px;padding:12px;border:1px solid #b9d9ef;border-radius:10px;background:#eef7ff}.hadir-actions.show{display:flex}.hadir-actions label{display:flex;gap:8px;align-items:center;font-weight:800}.hadir-actions input{width:18px;height:18px}.hadir-actions button{border:0;border-radius:9px;padding:11px 14px;font-weight:800;cursor:pointer}.hadir-actions .select-btn{background:#222;color:#fff}.hadir-actions .delete-btn{background:#c62828;color:#fff}.row-check{width:18px;height:18px;cursor:pointer}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:1250px}th{background:#111;color:#f5c400;text-align:left;padding:12px}td{padding:12px 9px;border-bottom:1px solid #eee;vertical-align:middle}.badge{display:inline-block;border-radius:20px;padding:6px 9px;font-size:11px;font-weight:800;background:#eee;color:#555}.badge.ok{background:#d8f6e2}.badge.wait{background:#fff1c4}.badge.hadir{background:#dceeff}.action-cell{min-width:170px}.action-group{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.wa-btn{display:inline-block;border:0;border-radius:8px;padding:9px 10px;font-weight:800;cursor:pointer;background:#25D366;color:#fff;text-decoration:none;margin:5px 4px 0 0}.edit{background:#1677d2;color:white}.delete{background:#c62828;color:white}.btn-small{border:0;border-radius:8px;padding:9px 10px;font-weight:800;cursor:pointer}.empty{text-align:center;color:#777;padding:25px}.modal{display:none;position:fixed;inset:0;z-index:10000;background:#0009;padding:14px;overflow:auto}.modal.show{display:block}.modal-box{max-width:680px;margin:20px auto;background:white;border-radius:18px;padding:20px}.modal-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.close{border:0;background:#eee;border-radius:9px;padding:8px 13px;font-size:22px;cursor:pointer}.detail{border:1px solid #ddd;border-radius:12px;overflow:hidden;margin-top:15px}.row{display:flex;justify-content:space-between;gap:16px;padding:11px 12px;border-bottom:1px solid #eee;font-size:14px}.row:last-child{border:0}.row span{color:#666}.row b{text-align:right;max-width:60%;overflow-wrap:anywhere}.proof{margin-top:16px;border:1px solid #ddd;border-radius:12px;background:#fafafa;padding:14px}.proof h3{margin:0 0 12px}.proof-name{margin:0 0 10px;overflow-wrap:anywhere}.ocr{white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid #ddd;border-radius:10px;padding:12px;color:#222;font-size:14px;line-height:1.5;min-height:35px}.confirm{width:100%;margin-top:16px;padding:14px;border:0;border-radius:11px;background:#f5c400;font-weight:900;font-size:15px;cursor:pointer}.confirm:disabled{opacity:.55}.nominal-box{margin-top:14px;padding:12px;border:1px solid #e0c04b;border-radius:10px;background:#fff9df}.nominal-box label{display:block;font-weight:800;margin-bottom:7px}.nominal-box input{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px}.nominal-help{font-size:12px;color:#666;margin-top:6px}.msg{text-align:center;font-weight:700;margin-top:10px}.msg.err{color:#b00020}.msg.good{color:#087b25}.hidden{display:none!important}@media(max-width:650px){.wrap{padding:10px}.card{padding:15px}.stats{grid-template-columns:1fr 1fr}.tabs{grid-template-columns:1fr 1fr 1fr}.modal{padding:8px}.modal-box{padding:15px;margin:6px auto}.row{align-items:flex-start}.row b{max-width:58%}}
 </style>
 </head>
 <body>
 <div class="wrap"><section class="card">
-<h1>DATA PESERTA</h1><div class="sub">DPD TESPOIN MAJALENGKA — Data peserta, approval pembayaran, dan kehadiran</div>
-<div class="stats"><div class="stat"><span>TOTAL PESERTA</span><b id="total">0</b></div><div class="stat wait"><span>BELUM LUNAS</span><b id="belum">0</b></div><div class="stat ok"><span>SUDAH LUNAS</span><b id="lunas">0</b></div><div class="stat hadir"><span>SUDAH HADIR</span><b id="hadir">0</b></div></div>
-<div class="tabs"><button id="tabBelum" class="active" onclick="setTab('belum')">BELUM LUNAS</button><button id="tabLunas" onclick="setTab('lunas')">SUDAH LUNAS</button><button id="tabHadir" onclick="setTab('hadir')">SUDAH HADIR</button></div>
+<h1>DATA PESERTA</h1><div class="sub">DPD TESPOIN MAJALENGKA — Data registrasi gratis dan kehadiran</div>
+<div class="stats"><div class="stat"><span>TOTAL PESERTA</span><b id="total">0</b></div><div class="stat ok"><span>REGISTRASI GRATIS</span><b id="gratis">0</b></div><div class="stat hadir"><span>SUDAH HADIR</span><b id="hadir">0</b></div><div class="stat"><span>BELUM HADIR</span><b id="belumHadir">0</b></div></div>
+<div class="tabs"><button id="tabSemua" class="active" onclick="setTab('semua')">SEMUA PESERTA</button><button id="tabBelum" onclick="setTab('belum')">BELUM HADIR</button><button id="tabHadir" onclick="setTab('hadir')">SUDAH HADIR</button></div>
 <input id="search" class="search" placeholder="Cari nama, toko, WA, atau kode registrasi..." oninput="render()">
 <div class="backup-actions"><button type="button" onclick="backupExcel()">BACKUP EXCEL</button><button type="button" class="backup-pdf" onclick="backupPDF()">BACKUP PDF</button></div>
 <div id="hadirActions" class="hadir-actions"><label><input id="checkAllHadir" type="checkbox" onchange="toggleAllHadir(this.checked)"> CEKLIS SEMUA PESERTA HADIR</label><button type="button" class="select-btn" onclick="toggleAllHadir(true)">CEKLIS SEMUA</button><button type="button" class="delete-btn" onclick="hapusPesertaTerpilih()">HAPUS YANG DICEKLIS</button><span id="selectedHadirCount">0 dipilih</span></div>
-<div class="table-wrap"><table><thead><tr id="tableHead"><th>KODE</th><th>NAMA</th><th>TOKO</th><th>WA</th><th>ALAMAT</th><th>ANGGOTA KELUARGA</th><th>WAHANA</th><th>KAOS</th><th>NOMINAL</th><th>PEMBAYARAN</th><th>KEHADIRAN</th><th>JAM CHECK-IN</th><th>AKSI</th></tr></thead><tbody id="tbody"><tr><td colspan="12" class="empty">Memuat data...</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr id="tableHead"><th>KODE</th><th>NAMA</th><th>TOKO</th><th>WA</th><th>ALAMAT</th><th>ANGGOTA KELUARGA</th><th>WAHANA</th><th>KAOS</th><th>TIKET</th><th>KEHADIRAN</th><th>JAM CHECK-IN</th><th>AKSI</th></tr></thead><tbody id="tbody"><tr><td colspan="11" class="empty">Memuat data...</td></tr></tbody></table></div>
 <div id="pageMsg" class="msg"></div>
 </section></div>
 <div id="editModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
 <div class="modal-box">
   <div class="modal-head">
-    <div><h2 id="editModalTitle" style="margin:0">EDIT PESERTA & BUKTI TRANSFER</h2>
-    <div style="color:#777;font-size:13px;margin-top:5px">Periksa data peserta, hasil OCR, dan nominal sebelum menyimpan.</div></div>
+    <div><h2 id="editModalTitle" style="margin:0">EDIT DATA PESERTA</h2>
+    <div style="color:#777;font-size:13px;margin-top:5px">Perbarui data registrasi peserta.</div></div>
     <button class="close" type="button" onclick="closeEditModal()" aria-label="Tutup">×</button>
   </div>
-  <div class="detail">
-    <div class="row"><span>Kode peserta</span><b id="eKode">-</b></div>
-    <div class="row"><span>Status pembayaran</span><b id="eStatus">-</b></div>
-  </div>
+  <div class="detail"><div class="row"><span>Kode peserta</span><b id="eKode">-</b></div><div class="row"><span>Status tiket</span><b>GRATIS</b></div></div>
   <div style="display:grid;gap:10px;margin-top:15px">
     <label>Nama peserta<input id="eNama" class="search" style="margin:6px 0 0" /></label>
     <label>Nama toko<input id="eToko" class="search" style="margin:6px 0 0" /></label>
@@ -36,36 +33,17 @@
     <label>Alamat<input id="eAlamat" class="search" style="margin:6px 0 0" /></label>
     <label>Email<input id="eEmail" class="search" style="margin:6px 0 0" /></label>
     <label>Ukuran kaos<input id="eUkuran" class="search" style="margin:6px 0 0" /></label>
-    <div class="proof">
-      <h3>UPLOAD BUKTI TRANSFER</h3>
-      <input id="eFile" type="file" accept="image/*" style="width:100%;margin:5px 0 10px" />
-      <div id="eOcrStatus" class="msg" aria-live="polite">Pilih foto atau screenshot bukti transfer.</div>
-      <label for="eTeks"><b>Hasil OCR — tulisan saja, bisa dikoreksi</b></label>
-      <textarea id="eTeks" rows="7" placeholder="Hasil pembacaan tulisan bukti transfer akan muncul di sini..." style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:8px;font:14px Arial;line-height:1.5"></textarea>
-      <div class="nominal-help">Gambar hanya diproses di browser. Yang disimpan ke Firestore adalah nama file dan teks OCR, bukan gambar.</div>
-    </div>
-    <div class="nominal-box">
-      <label for="eNominal">Nominal transfer sesuai mutasi bank (Rp)</label>
-      <input id="eNominal" type="number" min="1" step="1" inputmode="numeric" placeholder="Contoh: 150000" />
-      <div class="nominal-help">Nominal harus dicocokkan dengan mutasi rekening. OCR bukan bukti bahwa uang telah masuk.</div>
-    </div>
-    <label style="display:flex;gap:10px;align-items:flex-start;line-height:1.5">
-      <input id="eCocok" type="checkbox" style="margin-top:4px" />
-      <span>Saya sudah mencocokkan bukti dengan mutasi rekening dan memastikan uang benar-benar masuk.</span>
-    </label>
+
     <div id="eMsg" class="msg" aria-live="polite"></div>
     <button id="eSave" class="confirm" type="button" onclick="saveEditPeserta()">SIMPAN PERUBAHAN</button>
   </div>
 </div>
 </div>
 
-<div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-box"><div class="modal-head"><div><h2 id="modalTitle" style="margin:0">PEMERIKSAAN PEMBAYARAN</h2><div style="color:#777;font-size:13px;margin-top:5px">Cocokkan teks bukti transfer dengan mutasi rekening sebelum menyetujui pembayaran.</div></div><button class="close" onclick="closeModal()" aria-label="Tutup">×</button></div>
-<div class="detail"><div class="row"><span>Kode Registrasi</span><b id="mKode">-</b></div><div class="row"><span>Nama Peserta</span><b id="mNama">-</b></div><div class="row"><span>Nama Toko</span><b id="mToko">-</b></div><div class="row"><span>No. WhatsApp</span><b id="mWa">-</b></div><div class="row"><span>Alamat</span><b id="mAlamat">-</b></div><div class="row"><span>Anggota Keluarga</span><b id="mAnggota">-</b></div><div class="row"><span>Wahana</span><b id="mWahana">-</b></div><div class="row"><span>Peserta Rafting</span><b id="mRafting">-</b></div><div class="row"><span>Peserta Jeep Adventure</span><b id="mJeep">-</b></div><div class="row"><span>Email</span><b id="mEmail">-</b></div><div class="row"><span>Ukuran Kaos</span><b id="mUkuran">-</b></div><div class="row"><span>Nominal Pembayaran</span><b id="mNominal">Belum diisi</b></div><div class="row"><span>Status Pembayaran</span><b id="mBayar">-</b></div><div class="row"><span>Status Kehadiran</span><b id="mHadir">-</b></div><div class="row"><span>Jam Check-in</span><b id="mCheckin">-</b></div></div>
-<div class="proof"><h3>BUKTI TRANSFER</h3><p id="proofName" class="proof-name"></p><div id="proofContent" class="ocr">Memuat teks bukti...</div></div>
-<div id="nominalBox" class="nominal-box hidden"><label for="nominalTransfer">Nominal transfer sesuai mutasi bank (Rp)</label><input id="nominalTransfer" type="number" min="1" step="1" inputmode="numeric" placeholder="Contoh: 150123"><div class="nominal-help">Masukkan nominal yang benar-benar terlihat pada mutasi rekening setelah dicocokkan. Jangan hanya mengandalkan OCR.</div></div>
-<a id="waBendahara" class="wa-btn" href="https://wa.me/6283823255554" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:14px;padding:13px">WHATSAPP BENDAHARA — CEK MUTASI</a><button id="confirmBtn" class="confirm" onclick="confirmLunas()">KONFIRMASI LUNAS</button><div id="modalMsg" class="msg" aria-live="polite"></div></div></div>
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-box"><div class="modal-head"><div><h2 id="modalTitle" style="margin:0">DETAIL REGISTRASI PESERTA</h2><div style="color:#777;font-size:13px;margin-top:5px">Tiket kegiatan ini GRATIS dan tidak dipungut biaya.</div></div><button class="close" onclick="closeModal()" aria-label="Tutup">×</button></div>
+<div class="detail"><div class="row"><span>Kode Registrasi</span><b id="mKode">-</b></div><div class="row"><span>Nama Peserta</span><b id="mNama">-</b></div><div class="row"><span>Nama Toko / Bagian</span><b id="mToko">-</b></div><div class="row"><span>No. WhatsApp</span><b id="mWa">-</b></div><div class="row"><span>Alamat</span><b id="mAlamat">-</b></div><div class="row"><span>Anggota Keluarga</span><b id="mAnggota">-</b></div><div class="row"><span>Wahana</span><b id="mWahana">-</b></div><div class="row"><span>Peserta Rafting</span><b id="mRafting">-</b></div><div class="row"><span>Peserta Jeep Adventure</span><b id="mJeep">-</b></div><div class="row"><span>Email</span><b id="mEmail">-</b></div><div class="row"><span>Ukuran Kaos</span><b id="mUkuran">-</b></div><div class="row"><span>Tiket</span><b>GRATIS — TIDAK ADA PEMBAYARAN</b></div><div class="row"><span>Status Kehadiran</span><b id="mHadir">-</b></div><div class="row"><span>Jam Check-in</span><b id="mCheckin">-</b></div></div><div id="modalMsg" class="msg" aria-live="polite"></div></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
 <script>
 'use strict';
 const firebaseConfig = {
@@ -78,7 +56,7 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
-let currentRole='',peserta=[],tab='belum',selected=null;
+let currentRole='',peserta=[],tab='semua',selected=null;
 const $=id=>document.getElementById(id);
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));}
 function roleName(v){return String(v||'').trim().toLowerCase();}
@@ -90,19 +68,17 @@ async function requireAccess(){
   if(!['admin','owner'].includes(currentRole)){alert('Akses ditolak. Halaman ini khusus Admin dan Owner.');location.replace('login-panitia.html');return false;}
   return true;
 }
-function normalizeParticipant(doc){const d=doc.data()||{};return {...d,_docId:doc.id,kode:d.kode||doc.id,nama:d.nama||'',toko:d.toko||d.namaToko||'',wa:d.wa||d.noWa||'',email:d.email||'',alamat:d.alamat||'',anggota:Array.isArray(d.anggota)?d.anggota:[],wahana:Array.isArray(d.wahana)?d.wahana:[],pesertaRafting:Array.isArray(d.pesertaRafting)?d.pesertaRafting:[],pesertaJeep:Array.isArray(d.pesertaJeep)?d.pesertaJeep:[],ukuran:d.ukuran||'',statusPembayaran:d.statusPembayaran||'BELUM LUNAS',statusKehadiran:d.statusKehadiran||'BELUM HADIR',jamCheckin:d.jamCheckin||d.jamCheckIn||'',nominalPembayaran:d.nominalPembayaran??d.hargaFinal??'',estimasiNominal:d.estimasiNominal??d.estimasiHarga??150000,buktiNama:d.buktiNama||d.namaPadaBukti||'',buktiTeks:d.buktiTeks||d.buktiTransferTeks||d.hasilOCR||d.ocrText||d.ocr||''};}
-async function load(){ $('tbody').innerHTML='<tr><td colspan="12" class="empty">Memuat data dari Firestore...</td></tr>';try{const snap=await db.collection('peserta').get();peserta=snap.docs.map(normalizeParticipant);peserta.sort((a,b)=>{const x=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0,y=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;return y-x;});updateStats();render();}catch(e){console.error(e);$('tbody').innerHTML='<tr><td colspan="12" class="empty">Gagal memuat data: '+esc(e.message||'Periksa koneksi dan Firestore Rules.')+'</td></tr>';}}
-function updateStats(){$('total').textContent=peserta.length;$('belum').textContent=peserta.filter(p=>roleName(p.statusPembayaran)!=='lunas').length;$('lunas').textContent=peserta.filter(p=>roleName(p.statusPembayaran)==='lunas'&&roleName(p.statusKehadiran)!=='hadir').length;$('hadir').textContent=peserta.filter(p=>roleName(p.statusKehadiran)==='hadir').length;}
-function setTab(t){if(!['belum','lunas','hadir'].includes(t))return;tab=t;[['tabBelum','belum'],['tabLunas','lunas'],['tabHadir','hadir']].forEach(([id,val])=>$(id).classList.toggle('active',t===val));render();}
+function normalizeParticipant(doc){const d=doc.data()||{};return {...d,_docId:doc.id,kode:d.kode||doc.id,nama:d.nama||'',toko:d.toko||d.namaToko||d.bagian||'',wa:d.wa||d.noWa||'',email:d.email||'',alamat:d.alamat||'',anggota:Array.isArray(d.anggota)?d.anggota:[],wahana:Array.isArray(d.wahana)?d.wahana:[],pesertaRafting:Array.isArray(d.pesertaRafting)?d.pesertaRafting:[],pesertaJeep:Array.isArray(d.pesertaJeep)?d.pesertaJeep:[],ukuran:d.ukuran||'',statusPembayaran:'GRATIS',statusKehadiran:d.statusKehadiran||'BELUM HADIR',jamCheckin:d.jamCheckin||d.jamCheckIn||''};}
+async function load(){ $('tbody').innerHTML='<tr><td colspan="11" class="empty">Memuat data dari Firestore...</td></tr>';try{const snap=await db.collection('peserta').get();peserta=snap.docs.map(normalizeParticipant);peserta.sort((a,b)=>{const x=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0,y=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;return y-x;});updateStats();render();}catch(e){console.error(e);$('tbody').innerHTML='<tr><td colspan="11" class="empty">Gagal memuat data: '+esc(e.message||'Periksa koneksi dan Firestore Rules.')+'</td></tr>';}}
+function updateStats(){$('total').textContent=peserta.length;$('gratis').textContent=peserta.length;$('hadir').textContent=peserta.filter(p=>roleName(p.statusKehadiran)==='hadir').length;$('belumHadir').textContent=peserta.filter(p=>roleName(p.statusKehadiran)!=='hadir').length;}
+function setTab(t){if(!['semua','belum','hadir'].includes(t))return;tab=t;[['tabSemua','semua'],['tabBelum','belum'],['tabHadir','hadir']].forEach(([id,val])=>$(id).classList.toggle('active',t===val));render();}
 function render(){
  const q=$('search').value.trim().toLowerCase();
- const rows=peserta.filter(p=>{const b=roleName(p.statusPembayaran),h=roleName(p.statusKehadiran);if(tab==='belum'&&b==='lunas')return false;if(tab==='lunas'&&(b!=='lunas'||h==='hadir'))return false;if(tab==='hadir'&&h!=='hadir')return false;return !q||[p.kode,p.nama,p.toko,p.wa,p.alamat,...p.anggota.map(a=>a.nama),...p.wahana].some(v=>String(v||'').toLowerCase().includes(q));});
- const isHadirTab=tab==='hadir';
- $('hadirActions').classList.toggle('show',isHadirTab&&currentRole==='admin');
- $('tableHead').innerHTML=(isHadirTab&&currentRole==='admin'?'<th><input id="headCheckHadir" class="row-check" type="checkbox" aria-label="Ceklis semua peserta hadir" onchange="toggleAllHadir(this.checked)"></th>':'')+'<th>KODE</th><th>NAMA</th><th>TOKO</th><th>WA</th><th>ALAMAT</th><th>ANGGOTA KELUARGA</th><th>WAHANA</th><th>KAOS</th><th>NOMINAL</th><th>PEMBAYARAN</th><th>KEHADIRAN</th><th>JAM CHECK-IN</th><th>AKSI</th>';
+ const rows=peserta.filter(p=>{const h=roleName(p.statusKehadiran);if(tab==='belum'&&h==='hadir')return false;if(tab==='hadir'&&h!=='hadir')return false;return !q||[p.kode,p.nama,p.toko,p.wa,p.alamat,...p.anggota.map(a=>a.nama),...p.wahana].some(v=>String(v||'').toLowerCase().includes(q));});
+ const isHadirTab=tab==='hadir';$('hadirActions').classList.toggle('show',isHadirTab&&currentRole==='admin');
+ $('tableHead').innerHTML=(isHadirTab&&currentRole==='admin'?'<th><input id="headCheckHadir" class="row-check" type="checkbox" aria-label="Ceklis semua peserta hadir" onchange="toggleAllHadir(this.checked)"></th>':'')+'<th>KODE</th><th>NAMA</th><th>TOKO</th><th>WA</th><th>ALAMAT</th><th>ANGGOTA KELUARGA</th><th>WAHANA</th><th>KAOS</th><th>TIKET</th><th>KEHADIRAN</th><th>JAM CHECK-IN</th><th>AKSI</th>';
  if(!rows.length){$('tbody').innerHTML='<tr><td colspan="'+(isHadirTab&&currentRole==='admin'?13:12)+'" class="empty">Tidak ada data peserta.</td></tr>';syncHadirSelection();return;}
- $('tbody').innerHTML=rows.map(p=>{const lunas=roleName(p.statusPembayaran)==='lunas',hadir=roleName(p.statusKehadiran)==='hadir';const checkCell=isHadirTab&&currentRole==='admin'?'<td><input class="row-check hadir-row-check" type="checkbox" data-hadir-id="'+esc(p._docId)+'" aria-label="Pilih '+esc(p.nama)+'" onchange="syncHadirSelection()"></td>':'';const detailBtn='<button type="button" class="btn-small" data-action="review" data-id="'+esc(p._docId)+'">'+(lunas?'LIHAT DATA':'LIHAT BUKTI')+'</button>';const waTagihan=!lunas?'<a class="btn-small" target="_blank" rel="noopener" href="'+esc(waPesertaUrl(p))+'" style="display:inline-block;text-decoration:none;background:#25D366;color:#fff">WA TAGIHAN</a>':'';const adminActions=currentRole==='admin'?'<div class="action-group"><button class="btn-small edit" data-action="edit" data-id="'+esc(p._docId)+'">EDIT</button><button class="btn-small delete" data-action="delete" data-id="'+esc(p._docId)+'">HAPUS</button></div>':'';const nominalTampil=lunas?(Number(p.nominalPembayaran)>0?formatMoney(p.nominalPembayaran):'BELUM DIISI'):'Estimasi '+(formatMoney(p.estimasiNominal)||'Rp 150.000');const anggotaRingkas=p.anggota.length?p.anggota.map(a=>a.nama||a.hubungan||'').filter(Boolean).join(', '):'-';const wahanaRingkas=p.wahana.length?p.wahana.join(', '):'-';return '<tr>'+checkCell+'<td><b>'+esc(p.kode)+'</b></td><td>'+esc(p.nama)+'</td><td>'+esc(p.toko)+'</td><td>'+esc(p.wa)+'</td><td>'+esc(p.alamat||'-')+'</td><td>'+esc(anggotaRingkas)+'</td><td>'+esc(wahanaRingkas)+'</td><td>'+esc(p.ukuran)+'</td><td><b>'+esc(nominalTampil)+'</b></td><td><span class="badge '+(lunas?'ok':'wait')+'">'+(lunas?'LUNAS':'BELUM LUNAS')+'</span></td><td><span class="badge '+(hadir?'hadir':'')+'">'+(hadir?'HADIR':'BELUM HADIR')+'</span></td><td>'+esc(p.jamCheckin||'-')+'</td><td class="action-cell">'+detailBtn+(waTagihan?'<div class="action-group">'+waTagihan+'</div>':'')+adminActions+'</td></tr>';}).join('');
- syncHadirSelection();
+ $('tbody').innerHTML=rows.map(p=>{const hadir=roleName(p.statusKehadiran)==='hadir';const checkCell=isHadirTab&&currentRole==='admin'?'<td><input class="row-check hadir-row-check" type="checkbox" data-hadir-id="'+esc(p._docId)+'" aria-label="Pilih '+esc(p.nama)+'" onchange="syncHadirSelection()"></td>':'';const detailBtn='<button type="button" class="btn-small" data-action="review" data-id="'+esc(p._docId)+'">LIHAT DATA</button>';const adminActions=currentRole==='admin'?'<div class="action-group"><button class="btn-small edit" data-action="edit" data-id="'+esc(p._docId)+'">EDIT</button><button class="btn-small delete" data-action="delete" data-id="'+esc(p._docId)+'">HAPUS</button></div>':'';const anggotaRingkas=p.anggota.length?p.anggota.map(a=>a.nama||a.hubungan||'').filter(Boolean).join(', '):'-';const wahanaRingkas=p.wahana.length?p.wahana.join(', '):'-';return '<tr>'+checkCell+'<td><b>'+esc(p.kode)+'</b></td><td>'+esc(p.nama)+'</td><td>'+esc(p.toko)+'</td><td>'+esc(p.wa)+'</td><td>'+esc(p.alamat||'-')+'</td><td>'+esc(anggotaRingkas)+'</td><td>'+esc(wahanaRingkas)+'</td><td>'+esc(p.ukuran)+'</td><td><span class="badge ok">GRATIS</span></td><td><span class="badge '+(hadir?'hadir':'')+'">'+(hadir?'HADIR':'BELUM HADIR')+'</span></td><td>'+esc(p.jamCheckin||'-')+'</td><td class="action-cell">'+detailBtn+adminActions+'</td></tr>';}).join('');syncHadirSelection();
 }
 function toggleAllHadir(checked){document.querySelectorAll('.hadir-row-check').forEach(el=>{el.checked=!!checked;});syncHadirSelection();}
 function syncHadirSelection(){const boxes=Array.from(document.querySelectorAll('.hadir-row-check'));const chosen=boxes.filter(el=>el.checked).length;const count=$('selectedHadirCount');if(count)count.textContent=chosen+' dipilih';const all=$('checkAllHadir'),head=$('headCheckHadir');[all,head].forEach(el=>{if(el){el.checked=boxes.length>0&&chosen===boxes.length;el.indeterminate=chosen>0&&chosen<boxes.length;}});}
@@ -118,8 +94,8 @@ async function hapusPesertaTerpilih(){
 function tanggalFile(){const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');}
 function backupExcel(){
  if(!peserta.length){alert('Belum ada data peserta untuk dibackup.');return;}
- const headers=['KODE','NAMA','TOKO','WA','EMAIL','ALAMAT','UKURAN KAOS','NOMINAL PEMBAYARAN','ESTIMASI NOMINAL','STATUS PEMBAYARAN','STATUS KEHADIRAN','JAM CHECK-IN'];
- const rows=peserta.map(p=>[p.kode,p.nama,p.toko,p.wa,p.email,p.alamat,p.ukuran,p.nominalPembayaran,p.estimasiNominal,p.statusPembayaran,p.statusKehadiran,p.jamCheckin]);
+ const headers=['KODE','NAMA','TOKO','WA','EMAIL','ALAMAT','ANGGOTA KELUARGA','WAHANA','UKURAN KAOS','TIKET','STATUS KEHADIRAN','JAM CHECK-IN'];
+ const rows=peserta.map(p=>[p.kode,p.nama,p.toko,p.wa,p.email,p.alamat,(p.anggota||[]).map(a=>a.nama).join(', '),(p.wahana||[]).join(', '),p.ukuran,'GRATIS',p.statusKehadiran,p.jamCheckin]);
  const csv='\uFEFF'+[headers,...rows].map(row=>row.map(value=>'"'+String(value==null?'':value).replace(/"/g,'""')+'"').join(';')).join('\r\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Backup_Data_Peserta_TESPOIN_'+tanggalFile()+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
@@ -127,61 +103,15 @@ function backupPDF(){
  if(!peserta.length){alert('Belum ada data peserta untuk dibackup.');return;}
  const w=window.open('','_blank');if(!w){alert('Jendela PDF diblokir browser. Izinkan pop-up untuk halaman ini, lalu coba lagi.');return;}
  const escPrint=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
- const data=peserta.map(p=>[p.kode,p.nama,p.toko,p.wa,p.alamat||'-',(p.anggota||[]).map(a=>a.nama).join(', ')||'-',(p.wahana||[]).join(', ')||'-',p.ukuran,Number(p.nominalPembayaran)>0?formatMoney(p.nominalPembayaran):formatMoney(p.estimasiNominal),p.statusPembayaran,p.statusKehadiran,p.jamCheckin||'-']);
- let html='<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Backup Data Peserta TESPOIN</title><style>body{font-family:Arial,sans-serif;color:#222;padding:18px}h2{margin:0 0 6px}p{margin:0 0 16px;font-size:12px;color:#555}table{width:100%;border-collapse:collapse;font-size:9px}th{background:#222;color:#fff}th,td{border:1px solid #999;padding:6px;text-align:left;overflow-wrap:anywhere}thead{display:table-header-group}tr{page-break-inside:avoid}@media print{body{padding:0}@page{size:landscape;margin:10mm}}</style></head><body><h2>DATA PESERTA — DPD TESPOIN MAJALENGKA</h2><p>Backup data peserta | Tanggal: '+escPrint(new Date().toLocaleString('id-ID'))+' | Total peserta: '+peserta.length+'</p><table><thead><tr>'+['KODE','NAMA','TOKO','WA','ALAMAT','ANGGOTA KELUARGA','WAHANA','KAOS','NOMINAL','PEMBAYARAN','KEHADIRAN','JAM CHECK-IN'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+data.map(row=>'<tr>'+row.map(v=>'<td>'+escPrint(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table><script>window.onload=function(){window.focus();window.print();};<\/script></body></html>';
+ const data=peserta.map(p=>[p.kode,p.nama,p.toko,p.wa,p.alamat||'-',(p.anggota||[]).map(a=>a.nama).join(', ')||'-',(p.wahana||[]).join(', ')||'-',p.ukuran,'GRATIS',p.statusKehadiran,p.jamCheckin||'-']);
+ let html='<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Backup Data Peserta TESPOIN</title><style>body{font-family:Arial,sans-serif;color:#222;padding:18px}h2{margin:0 0 6px}p{margin:0 0 16px;font-size:12px;color:#555}table{width:100%;border-collapse:collapse;font-size:9px}th{background:#222;color:#fff}th,td{border:1px solid #999;padding:6px;text-align:left;overflow-wrap:anywhere}thead{display:table-header-group}tr{page-break-inside:avoid}@media print{body{padding:0}@page{size:landscape;margin:10mm}}</style></head><body><h2>DATA PESERTA — DPD TESPOIN MAJALENGKA</h2><p>Backup data peserta | Tanggal: '+escPrint(new Date().toLocaleString('id-ID'))+' | Total peserta: '+peserta.length+'</p><table><thead><tr>'+['KODE','NAMA','TOKO','WA','ALAMAT','ANGGOTA KELUARGA','WAHANA','KAOS','TIKET','KEHADIRAN','JAM CHECK-IN'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+data.map(row=>'<tr>'+row.map(v=>'<td>'+escPrint(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table><script>window.onload=function(){window.focus();window.print();};<\/script></body></html>';
  w.document.open();w.document.write(html);w.document.close();
 }
 
-async function openReview(kode){let p=peserta.find(x=>String(x.kode).toUpperCase()===String(kode).toUpperCase());if(!p)return;selected=p;$('proofName').textContent='';$('proofContent').textContent='Mengambil data bukti dari Firestore...';$('modalMsg').textContent='';$('modal').classList.add('show');$('confirmBtn').style.display='none';try{const docId=p._docId||p.kode;const fresh=await db.collection('peserta').doc(docId).get();if(fresh.exists){selected={...p,...normalizeParticipant(fresh),_docId:docId};}p=selected;}catch(e){console.error('Gagal mengambil detail terbaru:',e);$('proofContent').textContent='Gagal membaca detail Firestore: '+(e.message||e);return;}
-$('mKode').textContent=p.kode||'-';$('mNama').textContent=p.nama||'-';$('mToko').textContent=p.toko||'-';$('mWa').textContent=p.wa||'-';$('mAlamat').textContent=p.alamat||'-';$('mAnggota').textContent=p.anggota.length?p.anggota.map(a=>`${a.nama||'-'} (${a.hubungan||'Anggota'}${a.hubungan==='Anak'&&a.usia!=null?', '+a.usia+' th':''}; baju ${a.ukuran||'-'})`).join('; '):'-';$('mWahana').textContent=p.wahana.length?p.wahana.join(', '):'-';$('mRafting').textContent=p.pesertaRafting.length?p.pesertaRafting.map(a=>a.nama).join(', '):'-';$('mJeep').textContent=p.pesertaJeep.length?p.pesertaJeep.map(a=>a.nama).join(', '):'-';$('mEmail').textContent=p.email||'-';$('mUkuran').textContent=p.ukuran||'-';const paid=roleName(p.statusPembayaran)==='lunas';$('mNominal').textContent=paid?(formatMoney(p.nominalPembayaran)||'Nominal pembayaran belum tercatat'):('Estimasi: '+(formatMoney(p.estimasiNominal)||'Rp 150.000'));$('nominalBox').classList.toggle('hidden',currentRole!=='admin');$('nominalTransfer').value=(p.nominalPembayaran && Number(p.nominalPembayaran)>0)?p.nominalPembayaran:(p.estimasiNominal??p.estimasiHarga??150000);$('mBayar').innerHTML='<span class="badge '+(paid?'ok':'wait')+'">'+(paid?'LUNAS':'BELUM LUNAS')+'</span>';const attended=roleName(p.statusKehadiran)==='hadir';$('mHadir').innerHTML='<span class="badge '+(attended?'hadir':'')+'">'+(attended?'HADIR':'BELUM HADIR')+'</span>';$('mCheckin').textContent=p.jamCheckin||'-';const ocrBukti=String(p.buktiTeks||p.buktiTransferTeks||p.hasilOCR||p.ocrText||p.ocr||'').trim();const waBendaharaPesan='Mohon bantuan bendahara untuk cek mutasi pembayaran peserta berikut.\\nKode: '+(p.kode||'-')+'\\nNama: '+(p.nama||'-')+'\\nToko: '+(p.toko||'-')+'\\nNominal tercatat/estimasi: '+(formatMoney(p.nominalPembayaran)||formatMoney(p.estimasiNominal)||'Belum diisi')+'\\n\\nISI BUKTI TRANSFER / OCR:\\n'+(ocrBukti||'Teks OCR belum tersedia')+'\\n\\nMohon cocokkan dengan mutasi rekening dan konfirmasi apakah dana sudah masuk.';$('waBendahara').href='https://wa.me/6283823255554?text='+encodeURIComponent(waBendaharaPesan);$('proofName').textContent=p.buktiNama?'Nama file bukti: '+p.buktiNama:'Nama file bukti belum tersedia.';const text=String(p.buktiTeks||p.buktiTransferTeks||p.hasilOCR||p.ocrText||p.ocr||'').trim();$('proofContent').textContent=text||'Teks hasil OCR belum tersedia pada dokumen ini.';$('confirmBtn').style.display=currentRole==='admin'?'block':'none';$('confirmBtn').textContent=paid?'SIMPAN / PERBAIKI NOMINAL':'KONFIRMASI LUNAS';if(paid && !(Number(p.nominalPembayaran)>0)){$('modalMsg').className='msg err';$('modalMsg').textContent='Status sudah LUNAS tetapi nominal masih kosong atau 0. Masukkan nominal sesuai mutasi bank lalu simpan untuk memperbaiki data ini.';} }
-function formatMoney(v){if(v===null||v===undefined||v==='')return '';if(typeof v==='number')return 'Rp '+v.toLocaleString('id-ID');const s=String(v).trim();if(!s)return '';if(/^rp\s*/i.test(s))return s;const n=Number(s.replace(/[^\d,-]/g,'').replace(',','.'));return Number.isFinite(n)&&n>0?'Rp '+n.toLocaleString('id-ID'):s;}
-async function confirmLunas(){
-  if(currentRole!=='admin'){alert('Hanya Admin yang dapat mengubah nominal pembayaran.');return;}
-  if(!selected)return;
-  const nominal=Number($('nominalTransfer').value);
-  if(!Number.isSafeInteger(nominal)||nominal<=0){$('modalMsg').className='msg err';$('modalMsg').textContent='Masukkan nominal transfer berupa angka bulat yang valid sesuai mutasi rekening.';return;}
-  const isAlreadyPaid=roleName(selected.statusPembayaran)==='lunas';
-  const actionText=isAlreadyPaid?'Perbaiki nominal pembayaran':'Konfirmasi pembayaran';
-  if(!confirm('Pastikan nominal Rp '+nominal.toLocaleString('id-ID')+' sudah cocok dengan mutasi bank. '+actionText+' untuk '+(selected.nama||selected.kode)+'?'))return;
-  const btn=$('confirmBtn');btn.disabled=true;btn.textContent='MENYIMPAN...';$('modalMsg').className='msg';$('modalMsg').textContent='';
-  try{
-    const user=auth.currentUser;if(!user)throw new Error('Sesi login berakhir. Silakan login kembali.');
-    const docId=selected._docId||selected.kode;const ref=db.collection('peserta').doc(docId);const snap=await ref.get();if(!snap.exists)throw new Error('Dokumen peserta tidak ditemukan.');
-    const existing=snap.data()||{};const paidNow=roleName(existing.statusPembayaran)==='lunas';
-    const estimasi=Number(existing.estimasiNominal??existing.estimasiHarga??selected.estimasiNominal??150000)||150000;
-    const now=firebase.firestore.FieldValue.serverTimestamp();
-    const update={nominalPembayaran:nominal,hargaFinal:nominal,estimasiNominal:estimasi,petugasVerifikasi:user.email||user.uid,waktuVerifikasi:now};
-    if(!paidNow){update.statusPembayaran='LUNAS';update.tanggalVerifikasi=now;update.petugasPembayaran=user.email||user.uid;update.metodePembayaran=existing.metodePembayaran||'TRANSFER';}
-    await ref.update(update);
-    const merged={...selected,...update,statusPembayaran:paidNow?'LUNAS':'LUNAS',nominalPembayaran:nominal,estimasiNominal:estimasi,hargaFinal:nominal};
-    peserta=peserta.map(item=>item._docId===docId?merged:item);selected=merged;updateStats();
-    $('mNominal').textContent=formatMoney(nominal);$('mBayar').innerHTML='<span class="badge ok">LUNAS</span>';
-    $('modalMsg').className='msg good';$('modalMsg').textContent=(paidNow?'Nominal pembayaran diperbaiki. ':'Pembayaran disetujui. ')+'Nominal Rp '+nominal.toLocaleString('id-ID')+' tersimpan di Firestore.';
-    $('confirmBtn').textContent='NOMINAL TERSIMPAN';
-    setTab('lunas');setTimeout(closeModal,1400);
-  }catch(e){console.error(e);$('modalMsg').className='msg err';$('modalMsg').textContent=e.code==='permission-denied'?'Izin Firestore ditolak. Periksa Rules koleksi peserta.':(e.message||'Penyimpanan nominal gagal.');}
-  finally{btn.disabled=false;if(btn.textContent!=='NOMINAL TERSIMPAN')btn.textContent=roleName(selected&&selected.statusPembayaran)==='lunas'?'SIMPAN / PERBAIKI NOMINAL':'KONFIRMASI LUNAS';}
-}
+async function openReview(kode){let p=peserta.find(x=>String(x.kode).toUpperCase()===String(kode).toUpperCase());if(!p)return;selected=p;$('modalMsg').textContent='';$('modal').classList.add('show');try{const docId=p._docId||p.kode;const fresh=await db.collection('peserta').doc(docId).get();if(fresh.exists){selected={...p,...normalizeParticipant(fresh),_docId:docId};}p=selected;}catch(e){console.error('Gagal mengambil detail terbaru:',e);$('modalMsg').textContent='Gagal membaca detail Firestore: '+(e.message||e);return;}
+$('mKode').textContent=p.kode||'-';$('mNama').textContent=p.nama||'-';$('mToko').textContent=p.toko||'-';$('mWa').textContent=p.wa||'-';$('mAlamat').textContent=p.alamat||'-';$('mAnggota').textContent=p.anggota.length?p.anggota.map(a=>`${a.nama||'-'} (${a.hubungan||'Anggota'}${a.hubungan==='Anak'&&a.usia!=null?', '+a.usia+' th':''}; baju ${a.ukuran||'-'})`).join('; '):'-';$('mWahana').textContent=p.wahana.length?p.wahana.join(', '):'-';$('mRafting').textContent=p.pesertaRafting.length?p.pesertaRafting.map(a=>a.nama).join(', '):'-';$('mJeep').textContent=p.pesertaJeep.length?p.pesertaJeep.map(a=>a.nama).join(', '):'-';$('mEmail').textContent=p.email||'-';$('mUkuran').textContent=p.ukuran||'-';const attended=roleName(p.statusKehadiran)==='hadir';$('mHadir').innerHTML='<span class="badge '+(attended?'hadir':'')+'">'+(attended?'HADIR':'BELUM HADIR')+'</span>';$('mCheckin').textContent=p.jamCheckin||'-';}
 function closeModal(){$('modal').classList.remove('show');document.body.style.overflow='';selected=null;}
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal();});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
-
-function waPesertaUrl(p){
-  const nomor = normalisasiWa(p && p.wa);
-
-  const pesan = `Yth. Kak ${p && p.nama || 'Peserta'}
-  
-Kami dari panitia STIMA 2nd DPD TESPOIN Majalengka
-
-Menginformasikan bahwa pembayaran registrasi dengan kode ${p && p.kode || '-'} tercatat masih BELUM LUNAS karena belum ada BUKTI TRANSFER yang jelas.
-
-Apabila Kakak sudah melakukan pembayaran, mohon segera melakukan konfirmasi kepada panitia dengan mengirimkan kembali bukti transfer agar dapat kami periksa dan verifikasi.
-
-Terima kasih.`;
-
-  return nomor
-    ? 'https://wa.me/' + nomor + '?text=' + encodeURIComponent(pesan)
-    : 'https://wa.me/?text=' + encodeURIComponent(pesan);
-}
 
 function normalisasiWa(v){let n=String(v||'').replace(/\D/g,'');if(n.startsWith('0'))n='62'+n.slice(1);else if(n.startsWith('8'))n='62'+n;return n;}
 let editingParticipant=null;
@@ -194,19 +124,13 @@ function editPeserta(id){
   editingParticipant=p;
   editingFileName=p.buktiNama||'';
   $('eKode').textContent=p.kode||'-';
-  $('eStatus').textContent=p.statusPembayaran||'BELUM LUNAS';
   $('eNama').value=p.nama||'';
   $('eToko').value=p.toko||'';
   $('eWa').value=p.wa||'';
   $('eAlamat').value=p.alamat||'';
   $('eEmail').value=p.email||'';
   $('eUkuran').value=p.ukuran||'';
-  $('eTeks').value=p.buktiTeks||'';
-  $('eNominal').value=Number(p.nominalPembayaran)>0?p.nominalPembayaran:'';
-  $('eFile').value='';
-  $('eCocok').checked=false;
   $('eMsg').className='msg';$('eMsg').textContent='';
-  $('eOcrStatus').textContent=p.buktiTeks?'Teks bukti tersimpan dimuat. Upload gambar baru untuk membaca ulang.':'Pilih foto atau screenshot bukti transfer.';
   $('eSave').disabled=false;$('eSave').textContent='SIMPAN PERUBAHAN';
   $('editModal').classList.add('show');
 }
@@ -218,75 +142,20 @@ function closeEditModal(){
 
 $('editModal').addEventListener('click',e=>{if(e.target===$('editModal'))closeEditModal();});
 
-$('eFile').addEventListener('change',async function(){
-  const file=this.files&&this.files[0];
-  if(!file)return;
-  if(!file.type.startsWith('image/')){
-    $('eOcrStatus').textContent='Pilih file gambar yang valid.';this.value='';return;
-  }
-  if(file.size>10*1024*1024){
-    $('eOcrStatus').textContent='Ukuran gambar maksimal 10 MB.';this.value='';return;
-  }
-  if(!window.Tesseract){
-    $('eOcrStatus').textContent='Pustaka OCR belum tersedia. Periksa koneksi internet.';return;
-  }
-  editingFileName=file.name;
-  $('eOcrStatus').textContent='Sedang membaca tulisan dari gambar...';
-  $('eSave').disabled=true;
-  try{
-    const result=await Tesseract.recognize(file,'eng',{
-      logger:info=>{
-        if(info.status==='recognizing text'){
-          $('eOcrStatus').textContent='Membaca tulisan: '+Math.round(info.progress*100)+'%';
-        }
-      }
-    });
-    const text=String(result.data.text||'').trim();
-    if(text){
-      $('eTeks').value=text;
-      $('eOcrStatus').textContent='Pembacaan selesai. Periksa dan koreksi hasil OCR sebelum menyimpan.';
-    }else{
-      $('eOcrStatus').textContent='Tulisan tidak terbaca. Masukkan teks secara manual.';
-    }
-  }catch(error){
-    console.error('OCR gagal:',error);
-    $('eOcrStatus').textContent='OCR gagal. Periksa koneksi atau masukkan teks secara manual.';
-  }finally{$('eSave').disabled=false;}
-});
-
 async function saveEditPeserta(){
   if(currentRole!=='admin'){alert('Hanya Admin yang dapat mengedit peserta.');return;}
   const p=editingParticipant;if(!p)return;
   const nama=$('eNama').value.trim(),toko=$('eToko').value.trim(),wa=$('eWa').value.trim(),alamat=$('eAlamat').value.trim(),email=$('eEmail').value.trim().toLowerCase(),ukuran=$('eUkuran').value.trim();
-  const teksForm=$('eTeks').value.trim(),nominal=Number($('eNominal').value);
   if(!nama||!wa){$('eMsg').className='msg err';$('eMsg').textContent='Nama dan WhatsApp wajib diisi.';return;}
-  const btn=$('eSave');btn.disabled=true;btn.textContent='MEMERIKSA DATA...';
-  try{
-    const user=auth.currentUser;if(!user)throw new Error('Sesi login berakhir. Silakan login kembali.');
-    const ref=db.collection('peserta').doc(p._docId);const snap=await ref.get();if(!snap.exists)throw new Error('Dokumen peserta tidak ditemukan.');
-    const existing=snap.data()||{};
-    // Gunakan status terbaru dari Firestore agar status yang berubah bersamaan tidak lolos validasi.
-    const alreadyPaid=roleName(existing.statusPembayaran)==='lunas';
-    const buktiTeks=teksForm||String(existing.buktiTeks||existing.buktiTransferTeks||existing.hasilOCR||existing.ocrText||existing.ocr||'').trim();
-    if(!alreadyPaid){
-      if(!buktiTeks){$('eMsg').className='msg err';$('eMsg').textContent='Upload bukti dan baca teksnya, atau masukkan teks secara manual.';return;}
-      if(!Number.isSafeInteger(nominal)||nominal<=0){$('eMsg').className='msg err';$('eMsg').textContent='Masukkan nominal transfer valid sesuai mutasi bank.';return;}
-      if(!$('eCocok').checked){$('eMsg').className='msg err';$('eMsg').textContent='Centang konfirmasi setelah transfer dicocokkan dengan mutasi rekening.';return;}
-      if(!confirm('Pastikan uang benar-benar masuk. Ubah status peserta '+nama+' menjadi LUNAS dengan nominal Rp '+nominal.toLocaleString('id-ID')+'?'))return;
-    }
-    btn.textContent='MENYIMPAN...';
-    const update={nama,toko,wa,waNormalized:normalisasiWa(wa),alamat,email,ukuran,buktiNama:editingFileName||existing.buktiNama||existing.namaPadaBukti||'',buktiTeks,petugasEdit:user.email||user.uid,waktuEdit:firebase.firestore.FieldValue.serverTimestamp()};
-    if(!alreadyPaid){update.statusPembayaran='LUNAS';update.nominalPembayaran=nominal;update.hargaFinal=nominal;update.tanggalVerifikasi=firebase.firestore.FieldValue.serverTimestamp();update.waktuVerifikasi=firebase.firestore.FieldValue.serverTimestamp();update.petugasPembayaran=user.email||user.uid;update.petugasVerifikasi=user.email||user.uid;update.metodePembayaran=existing.metodePembayaran||'TRANSFER';}
-    await ref.update(update);
-    $('eMsg').className='msg good';$('eMsg').textContent=alreadyPaid?'Data dan teks bukti berhasil disimpan. Status tetap LUNAS.':'Data tersimpan dan status pembayaran menjadi LUNAS.';
-    await load();setTimeout(closeEditModal,1000);
+  const btn=$('eSave');btn.disabled=true;btn.textContent='MENYIMPAN...';
+  try{const user=auth.currentUser;if(!user)throw new Error('Sesi login berakhir. Silakan login kembali.');const ref=db.collection('peserta').doc(p._docId);await ref.update({nama,toko,wa,waNormalized:normalisasiWa(wa),alamat,email,ukuran,statusPembayaran:'GRATIS',nominalPembayaran:0,estimasiNominal:0,hargaFinal:0,metodePembayaran:'GRATIS',buktiTransfer:'',petugasEdit:user.email||user.uid,waktuEdit:firebase.firestore.FieldValue.serverTimestamp()});$('eMsg').className='msg good';$('eMsg').textContent='Data peserta berhasil diperbarui.';await load();setTimeout(closeEditModal,1000);
   }catch(error){console.error('Gagal menyimpan edit peserta:',error);$('eMsg').className='msg err';$('eMsg').textContent=error.code==='permission-denied'?'Izin Firestore ditolak. Periksa Rules koleksi peserta.':'Gagal menyimpan: '+(error.message||error);}
   finally{btn.disabled=false;btn.textContent='SIMPAN PERUBAHAN';}
 }
 async function hapusPeserta(id){if(currentRole!=='admin')return alert('Hanya Admin yang dapat menghapus peserta.');const p=peserta.find(x=>x._docId===id);if(!p)return alert('Data peserta tidak ditemukan.');if(!confirm('Hapus permanen data '+p.kode+' — '+p.nama+'? Tindakan ini tidak dapat dibatalkan.'))return;try{await db.collection('peserta').doc(id).delete();alert('Data peserta berhasil dihapus.');await load();}catch(e){console.error(e);alert('Gagal menghapus data: '+(e.message||e));}}
 $('tbody').addEventListener('click',e=>{const b=e.target.closest('button[data-action][data-id]');if(!b)return;const id=b.dataset.id;if(b.dataset.action==='review'){const p=peserta.find(x=>x._docId===id);if(!p){alert('Data peserta tidak ditemukan. Muat ulang halaman.');return;}openReview(p.kode);return;}if(b.dataset.action==='edit')editPeserta(id);else if(b.dataset.action==='delete')hapusPeserta(id);});
 // Pastikan fungsi yang dipanggil dari atribut HTML tersedia pada window.
-window.openReview=openReview;window.closeModal=closeModal;window.confirmLunas=confirmLunas;window.setTab=setTab;window.render=render;window.closeEditModal=closeEditModal;window.saveEditPeserta=saveEditPeserta;window.toggleAllHadir=toggleAllHadir;window.syncHadirSelection=syncHadirSelection;window.hapusPesertaTerpilih=hapusPesertaTerpilih;
+window.openReview=openReview;window.closeModal=closeModal;window.setTab=setTab;window.render=render;window.closeEditModal=closeEditModal;window.saveEditPeserta=saveEditPeserta;window.toggleAllHadir=toggleAllHadir;window.syncHadirSelection=syncHadirSelection;window.hapusPesertaTerpilih=hapusPesertaTerpilih;
 (async()=>{try{if(await requireAccess())await load();}catch(e){console.error(e);alert('Tidak dapat memeriksa akses: '+(e.message||e));location.replace('login-panitia.html');}})();
 </script>
 </body></html>
