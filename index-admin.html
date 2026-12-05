@@ -485,57 +485,6 @@ body{
     </div>
 
 
-    <!-- LUNAS -->
-
-    <div class="stat green">
-
-      <div class="label">
-        TOTAL SUDAH LUNAS
-      </div>
-
-      <div
-        class="number"
-        id="lunas">
-        0
-      </div>
-
-    </div>
-
-
-    <!-- BELUM LUNAS -->
-
-    <div class="stat red">
-
-      <div class="label">
-        BELUM LUNAS
-      </div>
-
-      <div
-        class="number"
-        id="belum">
-        0
-      </div>
-
-    </div>
-
-
-    <!-- COD -->
-
-    <div class="stat orange">
-
-      <div class="label">
-        PESERTA COD
-      </div>
-
-      <div
-        class="number"
-        id="cod">
-        0
-      </div>
-
-    </div>
-
-
     <!-- HADIR -->
 
     <div class="stat blue">
@@ -704,25 +653,7 @@ body{
 
   <div class="menu">
 
-    <a href="registrasi-cod.html">
 
-      <div class="icon">
-        💵
-      </div>
-
-      <div>
-
-        <h3>
-          Registrasi COD
-        </h3>
-
-        <p>
-          Daftarkan peserta COD kapan saja oleh Admin atau Owner.
-        </p>
-
-      </div>
-
-    </a>
 
 
     <a href="peserta.html">
@@ -738,8 +669,7 @@ body{
         </h3>
 
         <p>
-          Lihat peserta dan konfirmasi
-          pembayaran.
+          Lihat data dan detail seluruh peserta terdaftar.
         </p>
 
       </div>
@@ -760,8 +690,7 @@ body{
         </h3>
 
         <p>
-          Lihat peserta dan konfirmasi
-          pembayaran.
+          Lihat data dan detail seluruh peserta terdaftar.
         </p>
 
       </div>
@@ -803,7 +732,7 @@ body{
         </h3>
 
         <p>
-          Melihat data peserta yang barcode nya hilang
+          Melihat data peserta jika QR code hilang
         </p>
 
       </div>
@@ -824,9 +753,7 @@ body{
         </h3>
 
         <p>
-          Atur tanggal, lokasi, harga tiket,
-          benefit, petugas dan status
-          pendaftaran.
+          Atur tanggal, lokasi, benefit, petugas, dan status pendaftaran acara gratis.
         </p>
 
       </div>
@@ -910,25 +837,7 @@ body{
     </a>
 
 
-    <a href="keuangan.html">
 
-      <div class="icon">
-        💳
-      </div>
-
-      <div>
-
-        <h3>
-          Laporan Keuangan
-        </h3>
-
-        <p>
-          Lihat rekap pembayaran peserta, COD, dan nominal transaksi.
-        </p>
-
-      </div>
-
-    </a>
 <a href="dashboard-ringkasan-keuangan.html">
 
       <div class="icon">
@@ -958,10 +867,7 @@ body{
 
     <b>Catatan:</b>
 
-    QR peserta hanya digunakan sebagai
-    identitas saat registrasi ulang.
-
-    Scan QR tidak mengubah status pembayaran.
+    Acara ini GRATIS dan tidak dipungut biaya. QR peserta digunakan untuk verifikasi identitas dan mencatat kehadiran saat registrasi ulang.
 
   </div>
 
@@ -1143,115 +1049,6 @@ function hitungDashboard(
     peserta.length;
 
 
-  /* =========================
-     STATUS PEMBAYARAN
-  ========================== */
-
-  const lunas =
-    peserta.filter(
-      function(p){
-
-        return upper(
-          p.statusPembayaran
-        ) === 'LUNAS';
-
-      }
-    );
-
-
-  const belumLunas =
-    peserta.filter(
-      function(p){
-
-        return upper(
-          p.statusPembayaran
-        ) !== 'LUNAS';
-
-      }
-    );
-
-
-  /* =========================
-     COD
-     
-     COD hanya dihitung dari
-     metode pembayaran COD.
-
-     Nominal hanya dijumlahkan
-     bila pembayaran sudah LUNAS.
-  ========================== */
-
-  const pesertaCOD =
-    peserta.filter(
-      function(p){
-        // Kompatibel dengan dokumen lama/baru: COD bisa tercatat
-        // di metodePembayaran, tierPembayaran, tierRegistrasi, atau kode.
-        return [
-          p.metodePembayaran,
-          p.tierPembayaran,
-          p.tierRegistrasi,
-          p.jenisRegistrasi,
-          p.jenisPembayaran
-        ].some(function(nilai){
-          return upper(nilai) === 'COD';
-        }) || upper(p.kode || p._docId).startsWith('COD-');
-      }
-    );
-
-
-  const codLunas =
-    pesertaCOD.filter(
-      function(p){
-
-        return upper(
-          p.statusPembayaran
-        ) === 'LUNAS';
-
-      }
-    );
-
-
-  /* =========================
-     NOMINAL LUNAS
-  ========================== */
-
-  const nominalLunas =
-    lunas.reduce(
-      function(total,p){
-
-        return total +
-          Number(
-            String(
-              p.nominalPembayaran ?? ''
-            ).replace(/[^\d]/g,'')
-          );
-
-      },
-      0
-    );
-
-
-  /* =========================
-     NOMINAL COD
-  ========================== */
-
-  const nominalCOD =
-    codLunas.reduce(
-      function(total,p){
-
-        const nilai =
-          p.nominalPembayaran !== undefined &&
-          p.nominalPembayaran !== null &&
-          String(p.nominalPembayaran).trim() !== ''
-            ? p.nominalPembayaran
-            : p.hargaFinal;
-        return total + (
-          Number(String(nilai ?? '').replace(/[^\d]/g,'')) || 0
-        );
-
-      },
-      0
-    );
 
 
   /* =========================
@@ -1336,27 +1133,7 @@ function hitungDashboard(
     'total'
   ).textContent =
     total;
-
-
-  document.getElementById(
-    'lunas'
-  ).textContent =
-    lunas.length;
-
-
-  document.getElementById(
-    'belum'
-  ).textContent =
-    belumLunas.length;
-
-
-  document.getElementById(
-    'cod'
-  ).textContent =
-    pesertaCOD.length;
-
-
-  document.getElementById(
+document.getElementById(
     'hadir'
   ).textContent =
     hadir.length;
