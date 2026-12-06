@@ -117,7 +117,7 @@ body{
 
 .stats{
   display:grid;
-  grid-template-columns:repeat(3,1fr);
+  grid-template-columns:repeat(4,1fr);
   gap:13px;
 }
 
@@ -211,27 +211,6 @@ body{
   font-weight:900;
   margin-top:4px;
 }
-
-/* =========================
-   REKAP WAHANA
-========================= */
-
-.wahana-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-}
-
-.wahana-card{
-  background:#f7f7f7;
-  border:1px solid #e5e5e5;
-  border-radius:12px;
-  padding:15px;
-}
-
-.wahana-name{font-size:14px;font-weight:900;color:#555}
-.wahana-number{font-size:27px;font-weight:900;margin-top:6px}
-.wahana-detail{font-size:12px;color:#777;margin-top:4px;line-height:1.45}
 
 /* =========================
    KEHADIRAN
@@ -391,8 +370,6 @@ body{
     gap:10px;
   }
 
-  .wahana-grid{grid-template-columns:1fr 1fr;}
-
   .stat{
     padding:14px;
   }
@@ -496,7 +473,7 @@ body{
     <div class="stat">
 
       <div class="label">
-        TOTAL ORANG (TERMASUK KELUARGA)
+        TOTAL KELUARGA
       </div>
 
       <div
@@ -507,18 +484,19 @@ body{
 
     </div>
 
-    <div class="stat orange">
-      <div class="label">TOTAL REGISTRASI / KELUARGA</div>
-      <div class="number" id="totalRegistrasi">0</div>
-    </div>
 
+    <!-- TOTAL ORANG DALAM SELURUH KELUARGA -->
+    <div class="stat orange">
+      <div class="label">TOTAL ORANG</div>
+      <div class="number" id="totalOrang">0</div>
+    </div>
 
     <!-- HADIR -->
 
     <div class="stat blue">
 
       <div class="label">
-        SUDAH HADIR
+        KELUARGA SUDAH HADIR
       </div>
 
       <div
@@ -535,7 +513,7 @@ body{
     <div class="stat gray">
 
       <div class="label">
-        BELUM HADIR
+        KELUARGA BELUM HADIR
       </div>
 
       <div
@@ -630,27 +608,6 @@ body{
 
 
   <!-- =========================
-       REKAP WAHANA
-  ========================== -->
-
-  <div class="section">
-    <div class="section-title">🎯 REKAP PILIHAN WAHANA</div>
-    <div class="wahana-grid">
-      <div class="wahana-card">
-        <div class="wahana-name">RAFTING JERAM</div>
-        <div class="wahana-number" id="jumlahRafting">0 orang</div>
-        <div class="wahana-detail" id="detailRafting">Dipilih oleh 0 keluarga</div>
-      </div>
-      <div class="wahana-card">
-        <div class="wahana-name">JEEP ADVENTURE</div>
-        <div class="wahana-number" id="jumlahJeep">0 orang</div>
-        <div class="wahana-detail" id="detailJeep">Dipilih oleh 0 keluarga</div>
-      </div>
-    </div>
-  </div>
-
-
-  <!-- =========================
        KEHADIRAN
   ========================== -->
 
@@ -695,6 +652,17 @@ body{
 
   </div>
 
+
+  <!-- =========================
+       REKAP WAHANA PER ORANG
+  ========================== -->
+  <div class="section">
+    <div class="section-title">🚙 REKAP PILIHAN WAHANA</div>
+    <div class="attendance">
+      <div class="att-card"><div class="att-title">RAFTING JERAM</div><div class="att-number" id="jumlahRafting">0</div><div class="label">orang</div></div>
+      <div class="att-card"><div class="att-title">JEEP ADVENTURE</div><div class="att-number" id="jumlahJeep">0</div><div class="label">orang</div></div>
+    </div>
+  </div>
 
   <!-- =========================
        MENU ADMIN
@@ -1068,7 +1036,7 @@ async function loadDashboard(){
     });
 
     hitungDashboard(peserta);
-    showStatus('Dashboard diperbarui dari Firestore — ' + peserta.length + ' registrasi keluarga.', 'ok');
+    showStatus('Dashboard diperbarui dari Firestore — ' + peserta.length + ' peserta.', 'ok');
 
   }catch(error){
     console.error('Gagal membaca peserta dari Firestore:', error);
@@ -1086,178 +1054,36 @@ async function loadDashboard(){
    HITUNG DASHBOARD
 ========================= */
 
-function hitungDashboard(
-  peserta
-){
-
-  /* =========================
-     TOTAL ORANG DAN REGISTRASI
-  ========================== */
-
-  const totalRegistrasi = peserta.length;
-
-  // Sebagian data menyimpan peserta utama di dalam array anggota.
-  // Jika sudah ada di array, jangan hitung peserta utama dua kali.
-  function daftarOrang(p){
-    const anggota = Array.isArray(p.anggota) ? p.anggota : [];
-    const namaUtama = clean(p.nama).toLowerCase();
-    const utamaAda = anggota.some(a => {
-      const nama = clean(a && a.nama).toLowerCase();
-      const hubungan = upper(a && a.hubungan);
-      return (nama && nama === namaUtama) || hubungan.includes('PESERTA UTAMA');
-    });
-    if(anggota.length){
-      if(!utamaAda) return [{nama:p.nama, hubungan:'Peserta Utama', ukuran:p.ukuran}, ...anggota];
-      return anggota.map(a => {
-        const nama = clean(a && a.nama).toLowerCase();
-        const hubungan = upper(a && a.hubungan);
-        const isUtama = (nama && nama === namaUtama) || hubungan.includes('PESERTA UTAMA');
-        return isUtama && !clean(a && a.ukuran) ? {...a, ukuran:p.ukuran} : a;
-      });
-    }
-    return [{nama:p.nama, hubungan:'Peserta Utama', ukuran:p.ukuran}];
-  }
-
-  const total = peserta.reduce((jumlah, p) => jumlah + daftarOrang(p).length, 0);
-
-  /* =========================
-     KEHADIRAN
-  ========================== */
-
-  const hadir =
-    peserta.filter(
-      function(p){
-
-        return upper(
-          p.statusKehadiran
-        ) === 'HADIR';
-
-      }
-    );
-
-
-  const belumHadir =
-    peserta.filter(
-      function(p){
-
-        return upper(
-          p.statusKehadiran
-        ) !== 'HADIR';
-
-      }
-    );
-
-
-  /* =========================
-     UKURAN KAOS SELURUH KELUARGA
-  ========================== */
-
-  const kaos = {S:0, M:0, L:0, XL:0, XXL:0, XXXL:0, XXXXL:0};
-
-  function kunciUkuran(value){
-    return upper(value).replace(/\s+/g, '').replace(/^2XL$/, 'XXL').replace(/^3XL$/, 'XXXL').replace(/^4XL$/, 'XXXXL');
-  }
-
-  peserta.forEach(function(p){
-    daftarOrang(p).forEach(function(orang){
-      const ukuran = kunciUkuran(orang && orang.ukuran);
-      if(Object.prototype.hasOwnProperty.call(kaos, ukuran)) kaos[ukuran]++;
-    });
+function hitungDashboard(peserta){
+  const totalKeluarga=peserta.length;
+  const totalOrang=peserta.reduce((n,p)=>n+Math.max(1,Array.isArray(p.anggota)&&p.anggota.length?p.anggota.length:1),0);
+  // Status kehadiran pada database disimpan per registrasi/keluarga.
+  const hadir=peserta.filter(p=>upper(p.statusKehadiran)==='HADIR');
+  const belumHadir=peserta.filter(p=>upper(p.statusKehadiran)!=='HADIR');
+  const kaos={S:0,M:0,L:0,XL:0,XXL:0,XXXL:0,XXXXL:0};
+  let jumlahRafting=0,jumlahJeep=0;
+  function normalisasiUkuran(v){const x=upper(v).replace(/\s+/g,'').replace(/\//g,'');if(x==='4XL'||x==='XXXXL'||x==='XXXXL4XL')return 'XXXXL';return x;}
+  peserta.forEach(p=>{
+    const anggota=Array.isArray(p.anggota)&&p.anggota.length?p.anggota:[{nama:p.nama,ukuran:p.ukuran}];
+    anggota.forEach(a=>{const u=normalisasiUkuran(a.ukuran||'');if(Object.prototype.hasOwnProperty.call(kaos,u))kaos[u]++;});
+    jumlahRafting+=Array.isArray(p.pesertaRafting)?p.pesertaRafting.length:0;
+    jumlahJeep+=Array.isArray(p.pesertaJeep)?p.pesertaJeep.length:0;
   });
-
-  /* =========================
-     PILIHAN WAHANA
-  ========================== */
-
-  function namaWahanaDipilih(p, kata){
-    return (Array.isArray(p.wahana) ? p.wahana : []).some(w => upper(w).includes(kata));
-  }
-  function jumlahOrangWahana(p, field){
-    return Array.isArray(p[field]) ? p[field].length : 0;
-  }
-  const keluargaRafting = peserta.filter(p => namaWahanaDipilih(p, 'RAFTING')).length;
-  const keluargaJeep = peserta.filter(p => namaWahanaDipilih(p, 'JEEP')).length;
-  const orangRafting = peserta.reduce((n,p) => n + jumlahOrangWahana(p, 'pesertaRafting'), 0);
-  const orangJeep = peserta.reduce((n,p) => n + jumlahOrangWahana(p, 'pesertaJeep'), 0);
-
-  /* =========================
-     TAMPILKAN
-  ========================== */
-
-  document.getElementById(
-    'total'
-  ).textContent =
-    total;
-  document.getElementById('totalRegistrasi').textContent = totalRegistrasi;
-  document.getElementById('jumlahRafting').textContent = orangRafting + ' orang';
-  document.getElementById('detailRafting').textContent = 'Dipilih oleh ' + keluargaRafting + ' keluarga';
-  document.getElementById('jumlahJeep').textContent = orangJeep + ' orang';
-  document.getElementById('detailJeep').textContent = 'Dipilih oleh ' + keluargaJeep + ' keluarga';
-
-document.getElementById(
-    'hadir'
-  ).textContent =
-    hadir.length;
-
-
-  document.getElementById(
-    'belumHadir'
-  ).textContent =
-    belumHadir.length;
-
-
-  document.getElementById(
-    'hadir2'
-  ).textContent =
-    hadir.length;
-
-
-  document.getElementById(
-    'belumHadir2'
-  ).textContent =
-    belumHadir.length;
-
-
-  document.getElementById(
-    'kaosS'
-  ).textContent =
-    kaos.S;
-
-
-  document.getElementById(
-    'kaosM'
-  ).textContent =
-    kaos.M;
-
-
-  document.getElementById(
-    'kaosL'
-  ).textContent =
-    kaos.L;
-
-
-  document.getElementById(
-    'kaosXL'
-  ).textContent =
-    kaos.XL;
-
-
-  document.getElementById(
-    'kaosXXL'
-  ).textContent =
-    kaos.XXL;
-
-
-  document.getElementById(
-    'kaosXXXL'
-  ).textContent =
-    kaos.XXXL;
-
-  document.getElementById(
-    'kaosXXXXL'
-  ).textContent =
-    kaos.XXXXL;
-
+  document.getElementById('total').textContent=totalKeluarga;
+  document.getElementById('totalOrang').textContent=totalOrang;
+  document.getElementById('hadir').textContent=hadir.length;
+  document.getElementById('belumHadir').textContent=belumHadir.length;
+  document.getElementById('hadir2').textContent=hadir.length;
+  document.getElementById('belumHadir2').textContent=belumHadir.length;
+  document.getElementById('kaosS').textContent=kaos.S;
+  document.getElementById('kaosM').textContent=kaos.M;
+  document.getElementById('kaosL').textContent=kaos.L;
+  document.getElementById('kaosXL').textContent=kaos.XL;
+  document.getElementById('kaosXXL').textContent=kaos.XXL;
+  document.getElementById('kaosXXXL').textContent=kaos.XXXL;
+  document.getElementById('kaosXXXXL').textContent=kaos.XXXXL;
+  document.getElementById('jumlahRafting').textContent=jumlahRafting;
+  document.getElementById('jumlahJeep').textContent=jumlahJeep;
 }
 
 

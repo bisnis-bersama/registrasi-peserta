@@ -1,0 +1,115 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function userDocExists() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function userRole() { return userDocExists() ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role : ''; }
+    function isAdmin() { return userRole() == 'admin'; }
+    function isOwner() { return userRole() == 'owner'; }
+    function isStaff() { return isAdmin() || isOwner(); }
+    function canViewRAB() { return signedIn() && userRole() in ['ADMIN','BENDAHARA','OWNER','admin','owner']; }
+    function canEditRAB() { return signedIn() && userRole() in ['ADMIN','BENDAHARA','admin']; }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin() || isOwner());
+      allow create: if isAdmin() || (signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nama','email','role','createdAt'])
+        && request.resource.data.keys().hasAll(['nama','email','role','createdAt'])
+        && request.resource.data.role == 'owner' && request.resource.data.nama is string
+        && request.resource.data.email is string && request.resource.data.createdAt == request.time);
+      allow update, delete: if isAdmin();
+    }
+
+    match /pengaturan/{docId} {
+      allow read: if docId == 'acara' || isStaff();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Counter global: transaksi registrasi menaikkan satu angka secara atomik.
+    match /settings/participantCodeCounter {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['lastNumber'])
+        && request.resource.data.lastNumber is int
+        && request.resource.data.lastNumber == 1;
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastNumber'])
+        && request.resource.data.lastNumber is int
+        && request.resource.data.lastNumber == resource.data.lastNumber + 1
+        && resource.data.lastNumber < 9999;
+      allow delete: if false;
+    }
+
+    match /peserta/{pesertaId} {
+      allow read: if isStaff();
+      allow create: if signedIn()
+        && request.resource.data.kode == pesertaId
+        && pesertaId.matches('^[A-Z][0-9]{4}$')
+        && request.resource.data.statusKehadiran == 'BELUM HADIR'
+        && request.resource.data.statusBenefit == 'BELUM DIAMBIL'
+        && request.resource.data.nama is string && request.resource.data.wa is string
+        && request.resource.data.email is string && request.resource.data.alamat is string
+        && request.resource.data.ukuran is string
+        && request.resource.data.anggota is list
+        && request.resource.data.wahana is list;
+      allow create: if isStaff()
+        && request.resource.data.kode == pesertaId
+        && request.resource.data.statusKehadiran in ['BELUM HADIR','HADIR']
+        && request.resource.data.statusBenefit == 'BELUM DIAMBIL'
+        && request.resource.data.nama is string && request.resource.data.wa is string
+        && request.resource.data.email is string && request.resource.data.alamat is string
+        && request.resource.data.ukuran is string;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'nama','toko','wa','waNormalized','alamat','email','ukuran','anggota','jumlahAnggota',
+          'statusPembayaran','nominalPembayaran','tanggalVerifikasi','metodePembayaran',
+          'petugasPembayaran','waktuPembayaran','petugasVerifikasi','waktuVerifikasi',
+          'tierPembayaran','hargaFinal','catatan'
+        ]);
+      allow update: if isStaff()
+        && resource.data.statusKehadiran == 'BELUM HADIR'
+        && request.resource.data.statusKehadiran == 'HADIR'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'statusKehadiran','jamCheckIn','jamCheckin','petugasCheckIn','waktuCheckIn'
+        ])
+        && request.resource.data.diff(resource.data).affectedKeys().hasAny(['statusKehadiran']);
+      allow delete: if isAdmin();
+    }
+
+    match /uniqueEmail/{emailKey} {
+      allow create: if signedIn() && request.resource.data.email is string && request.resource.data.kode is string;
+      allow read: if isStaff();
+      allow update, delete: if false;
+    }
+    match /uniqueWa/{waKey} {
+      allow create: if signedIn()
+        && request.resource.data.waNormalized is string
+        && request.resource.data.kode is string
+        && waKey == request.resource.data.waNormalized;
+      allow read: if isStaff();
+      allow update, delete: if false;
+    }
+    match /logAktivitas/{logId} {
+      allow read: if isStaff();
+      allow create, update, delete: if false;
+    }
+
+    match /events/roadshow_bnsp_2026 {
+      allow get: if canViewRAB();
+      allow list: if false;
+      allow create, update: if canEditRAB();
+      allow delete: if false;
+      match /rab_items/{itemId} { allow read: if canViewRAB(); allow create, update: if canEditRAB(); allow delete: if false; }
+      match /transactions/{transactionId} { allow read: if canViewRAB(); allow create, update: if canEditRAB(); allow delete: if false; }
+      match /allocations/{allocationId} { allow read: if canViewRAB(); allow create, update: if canEditRAB(); allow delete: if false; }
+      match /audit_logs/{logId} {
+        allow read: if canViewRAB();
+        allow create: if canEditRAB() && request.resource.data.userUid == request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
