@@ -78,7 +78,7 @@ html,body{margin:0;min-height:100%;background:#eef1f5;color:#171717;font-family:
   </div>
   <div id="status" class="status" role="status" aria-live="polite"></div>
   <div class="statline" id="jumlah">Data peserta belum dimuat.</div>
-  <p class="small">Peserta dengan status pembayaran <b>LUNAS</b> dan nomor undian tepat 4 digit memenuhi syarat. Pemenang tidak akan terpilih kembali pada putaran yang sama selama halaman ini tetap terbuka. Angka yang sudah di-STOP akan tetap terlihat dan terkunci.</p>
+  <p class="small">Peserta berstatus <b>GRATIS</b> (termasuk data lama LUNAS) dengan kode keluarga berformat 1 huruf + 4 angka memenuhi syarat. Empat angka terakhir digunakan dalam permainan. Pemenang tidak akan terpilih kembali pada putaran yang sama selama halaman ini tetap terbuka. Angka yang sudah di-STOP akan tetap terlihat dan terkunci.</p>
 </section>
 
 <div class="main-grid">
@@ -164,7 +164,10 @@ function kode(p) {
 }
 
 function digitCode(p) {
-  const value = kode(p);
+  const value = kode(p).toUpperCase();
+  // Format baru: satu inisial + empat angka (contoh Y0001).
+  // Format lama empat angka tetap didukung untuk data historis.
+  if (/^[A-Z]\d{4}$/.test(value)) return value.slice(1);
   return /^\d{4}$/.test(value) ? value : null;
 }
 
@@ -182,14 +185,14 @@ function alamat(p) {
 function updateEligible() {
   const type = $('jenisUndian').value;
   eligible = peserta.filter(p =>
-    upper(p.statusPembayaran) === 'LUNAS' &&
+    ['GRATIS', 'LUNAS'].includes(upper(p.statusPembayaran)) &&
     digitCode(p) !== null &&
     !winners[type].has(kode(p))
   );
 
   $('jumlah').textContent =
     'Peserta yang memenuhi syarat: ' + eligible.length +
-    ' (LUNAS, kode 4 digit)';
+    ' (GRATIS/LUNAS, kode inisial + 4 angka; undian memakai 4 angka terakhir)';
 
   updateButtons();
 }
@@ -370,7 +373,7 @@ function finishWinner() {
 
   winners[type].add(kode(winner));
 
-  $('kodeMenang').textContent = finalCode;
+  $('kodeMenang').textContent = kode(winner);
   $('namaMenang').textContent = nama(winner);
   $('alamatMenang').textContent = alamat(winner);
   $('hasil').classList.add('show');
@@ -380,15 +383,15 @@ function finishWinner() {
 
   const li = document.createElement('li');
   li.textContent =
-    'No. ' + finalCode + ' — ' + nama(winner) + ' — ' + alamat(winner);
+    'No. ' + kode(winner) + ' — ' + nama(winner) + ' — ' + alamat(winner);
   history.prepend(li);
 
   gameComplete = true;
   $('stageInfo').textContent =
-    'PENGUNDIAN SELESAI — NOMOR PEMENANG: ' + finalCode;
+    'PENGUNDIAN SELESAI — KODE PEMENANG: ' + kode(winner) + ' (angka undian: ' + finalCode + ')';
 
   updateEligible();
-  showStatus('Pemenang berhasil ditetapkan: ' + nama(winner));
+  showStatus('Pemenang berhasil ditetapkan: ' + kode(winner) + ' — ' + nama(winner));
   playCelebration();
 }
 
@@ -437,12 +440,12 @@ async function loadData() {
     updateEligible();
 
     const invalidCount = peserta.filter(p =>
-      upper(p.statusPembayaran) === 'LUNAS' && digitCode(p) === null
+      ['GRATIS', 'LUNAS'].includes(upper(p.statusPembayaran)) && digitCode(p) === null
     ).length;
 
     showStatus(
       'Data berhasil dimuat dari Firestore (' + peserta.length +
-      ' peserta). Peserta LUNAS dengan kode bukan 4 digit: ' + invalidCount + '.'
+      ' peserta). Peserta memenuhi status tetapi format kode tidak valid: ' + invalidCount + '.'
     );
   } catch (e) {
     console.error(e);
