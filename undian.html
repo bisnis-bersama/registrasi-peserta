@@ -45,7 +45,7 @@ html,body{margin:0;min-height:100%;background:#eef1f5;color:#171717;font-family:
   </div>
   <div id="status" class="status" role="status" aria-live="polite"></div>
   <div class="statline" id="jumlah">Data peserta belum dimuat.</div>
-  <p class="small">Semua peserta dengan status pembayaran <b>LUNAS</b> memenuhi syarat untuk setiap putaran. Pemenang tidak akan terpilih kembali pada putaran yang sama selama halaman ini tetap terbuka.</p>
+  <p class="small">Semua peserta terdaftar dengan status <b>GRATIS</b> (termasuk data lama berstatus LUNAS) memenuhi syarat untuk setiap putaran. Pemenang tidak akan terpilih kembali pada putaran yang sama selama halaman ini tetap terbuka.</p>
 </section>
 <div class="main-grid">
   <section class="panel wheel-panel">
@@ -92,7 +92,7 @@ function alamat(p){return clean(p.alamatLengkap||p.alamat||p.alamatPeserta||p.do
 
 function updateEligible(renderWheel=true){
   const type=$('jenisUndian').value;
-  eligible=peserta.filter(p=>upper(p.statusPembayaran)==='LUNAS'&&!winners[type].has(kode(p)));
+  eligible=peserta.filter(p=>['GRATIS','LUNAS'].includes(upper(p.statusPembayaran))&&!winners[type].has(kode(p))); 
   $('jumlah').textContent='Peserta yang memenuhi syarat: '+eligible.length;
   $('putar').disabled=eligible.length===0||isSpinning||isSlowing;
   $('stop').disabled=!isSpinning;
