@@ -532,80 +532,14 @@ body{
   ========================== -->
 
   <div class="section">
-
-    <div class="section-title">
-      👕 UKURAN KAOS PESERTA
-    </div>
-
-    <div class="kaos-grid">
-
-      <div class="kaos">
-        <div class="kaos-name">S</div>
-        <div
-          class="kaos-number"
-          id="kaosS">
-          0
-        </div>
-      </div>
-
-      <div class="kaos">
-        <div class="kaos-name">M</div>
-        <div
-          class="kaos-number"
-          id="kaosM">
-          0
-        </div>
-      </div>
-
-      <div class="kaos">
-        <div class="kaos-name">L</div>
-        <div
-          class="kaos-number"
-          id="kaosL">
-          0
-        </div>
-      </div>
-
-      <div class="kaos">
-        <div class="kaos-name">XL</div>
-        <div
-          class="kaos-number"
-          id="kaosXL">
-          0
-        </div>
-      </div>
-
-      <div class="kaos">
-        <div class="kaos-name">2XL</div>
-        <div
-          class="kaos-number"
-          id="kaosXXL">
-          0
-        </div>
-      </div>
-
-      <div class="kaos">
-        <div class="kaos-name">3XL</div>
-        <div
-          class="kaos-number"
-          id="kaosXXXL">
-          0
-        </div>
-      </div>
-
-      <div class="kaos">
-        <div class="kaos-name">4XL</div>
-        <div
-          class="kaos-number"
-          id="kaosXXXXL">
-          0
-        </div>
-      </div>
-
-    </div>
-
+    <div class="section-title">👕 UKURAN KAOS DEWASA</div>
+    <div class="kaos-grid"><div class="kaos"><div class="kaos-name">S</div><div class="kaos-number" id="kaosDewasaS">0</div></div><div class="kaos"><div class="kaos-name">M</div><div class="kaos-number" id="kaosDewasaM">0</div></div><div class="kaos"><div class="kaos-name">L</div><div class="kaos-number" id="kaosDewasaL">0</div></div><div class="kaos"><div class="kaos-name">XL</div><div class="kaos-number" id="kaosDewasaXL">0</div></div><div class="kaos"><div class="kaos-name">2XL</div><div class="kaos-number" id="kaosDewasaXXL">0</div></div><div class="kaos"><div class="kaos-name">3XL</div><div class="kaos-number" id="kaosDewasaXXXL">0</div></div><div class="kaos"><div class="kaos-name">4XL</div><div class="kaos-number" id="kaosDewasaXXXXL">0</div></div></div>
   </div>
 
+  <div class="section">
+    <div class="section-title">👕 UKURAN KAOS ANAK</div>
+    <div class="kaos-grid"><div class="kaos"><div class="kaos-name">M</div><div class="kaos-number" id="kaosAnakM">0</div></div><div class="kaos"><div class="kaos-name">L</div><div class="kaos-number" id="kaosAnakL">0</div></div><div class="kaos"><div class="kaos-name">XL</div><div class="kaos-number" id="kaosAnakXL">0</div></div><div class="kaos"><div class="kaos-name">2XL</div><div class="kaos-number" id="kaosAnakXXL">0</div></div></div>
+  </div>
 
   <!-- =========================
        KEHADIRAN
@@ -989,9 +923,10 @@ function hitungDashboard(peserta){
   // Status kehadiran pada database disimpan per registrasi/keluarga.
   const hadir=peserta.filter(p=>upper(p.statusKehadiran)==='HADIR');
   const belumHadir=peserta.filter(p=>upper(p.statusKehadiran)!=='HADIR');
-  const kaos={S:0,M:0,L:0,XL:0,XXL:0,XXXL:0,XXXXL:0};
+  const kaosDewasa={S:0,M:0,L:0,XL:0,XXL:0,XXXL:0,XXXXL:0};
+  const kaosAnak={M:0,L:0,XL:0,XXL:0};
   let jumlahRafting=0,jumlahJeep=0;
-  function normalisasiUkuran(v){const x=upper(v).replace(/\s+/g,'').replace(/\//g,'');if(x==='4XL'||x==='XXXXL'||x==='XXXXL4XL')return 'XXXXL';return x;}
+  function normalisasiUkuran(v){const x=upper(v).replace(/\s+/g,'').replace(/\//g,'');if(x==='4XL'||x==='XXXXL'||x==='XXXXL4XL')return 'XXXXL';const m=x.match(/^(M|L|XL|XXL|XXXL|XXXXL)(?:=|$)/);return m?m[1]:x;}
   // Mendukung skema terbaru (jumlahPesertaRafting/Jeep berupa angka)
   // sekaligus data lama yang menyimpan pesertaRafting/pesertaJeep berupa array.
   function jumlahWahana(p, fieldJumlah, fieldDaftar){
@@ -1003,8 +938,13 @@ function hitungDashboard(peserta){
     return Array.isArray(p[fieldDaftar]) ? p[fieldDaftar].length : 0;
   }
   peserta.forEach(p=>{
-    const anggota=Array.isArray(p.anggota)&&p.anggota.length?p.anggota:[{nama:p.nama,ukuran:p.ukuran}];
-    anggota.forEach(a=>{const u=normalisasiUkuran(a.ukuran||'');if(Object.prototype.hasOwnProperty.call(kaos,u))kaos[u]++;});
+    const anggota=Array.isArray(p.anggota)&&p.anggota.length?p.anggota:[{nama:p.nama,hubungan:'Peserta Utama',ukuran:p.ukuran}];
+    anggota.forEach(a=>{
+      const u=normalisasiUkuran(a.ukuran||'');
+      const anak=upper(a.hubungan)==='ANAK';
+      const target=anak?kaosAnak:kaosDewasa;
+      if(Object.prototype.hasOwnProperty.call(target,u))target[u]++;
+    });
     jumlahRafting+=jumlahWahana(p,'jumlahPesertaRafting','pesertaRafting');
     jumlahJeep+=jumlahWahana(p,'jumlahPesertaJeep','pesertaJeep');
   });
@@ -1014,13 +954,8 @@ function hitungDashboard(peserta){
   document.getElementById('belumHadir').textContent=belumHadir.length;
   document.getElementById('hadir2').textContent=hadir.length;
   document.getElementById('belumHadir2').textContent=belumHadir.length;
-  document.getElementById('kaosS').textContent=kaos.S;
-  document.getElementById('kaosM').textContent=kaos.M;
-  document.getElementById('kaosL').textContent=kaos.L;
-  document.getElementById('kaosXL').textContent=kaos.XL;
-  document.getElementById('kaosXXL').textContent=kaos.XXL;
-  document.getElementById('kaosXXXL').textContent=kaos.XXXL;
-  document.getElementById('kaosXXXXL').textContent=kaos.XXXXL;
+  Object.keys(kaosDewasa).forEach(k=>{document.getElementById('kaosDewasa'+k).textContent=kaosDewasa[k];});
+  Object.keys(kaosAnak).forEach(k=>{document.getElementById('kaosAnak'+k).textContent=kaosAnak[k];});
   document.getElementById('jumlahRafting').textContent=jumlahRafting;
   document.getElementById('jumlahJeep').textContent=jumlahJeep;
 }
