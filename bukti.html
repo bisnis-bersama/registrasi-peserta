@@ -245,21 +245,48 @@ function addRow(label, value) {
   document.getElementById("dataRows").appendChild(row);
 }
 function renderParticipant(p) {
+  // QR tetap berisi kode dokumen peserta agar kompatibel dengan scanner/check-in.
   const kode = p.kode || p.kodeRegistrasi || p._docId || "";
   if (!kode) throw new Error("Data peserta tidak memiliki kode registrasi.");
+
   const qrEl = document.getElementById("qr");
   const kodeEl = document.getElementById("kodeValue");
   const dataRows = document.getElementById("dataRows");
   const saveButton = document.getElementById("saveJpgButton");
-  const statusLabel = String(p.statusPembayaran || p.status || "BELUM DIKETAHUI").toUpperCase();
-  const cod = [p.tierRegistrasi,p.tierPembayaran,p.metodePembayaran,p.jenisRegistrasi]
-    .some(v => String(v || "").trim().toUpperCase() === "COD");
-  const payment = statusLabel === "LUNAS" && cod ? "LUNAS • COD" : statusLabel;
-  document.querySelector("#result .proof-title").textContent = cod ? "BUKTI REGISTRASI PESERTA COD" : "BUKTI REGISTRASI PESERTA";
+
+  const anggota = Array.isArray(p.anggota) && p.anggota.length
+    ? p.anggota
+    : [{
+        nama: p.nama || "-",
+        hubungan: "Peserta Utama",
+        usia: null,
+        ukuran: p.ukuran || "-"
+      }];
+
+  const jumlahOrang = Number(p.jumlahAnggota) || anggota.length;
+  const jumlahAnak = Number(p.jumlahAnak) ||
+    anggota.filter(a => String(a.hubungan || "").toLowerCase() === "anak").length;
+
+  // Data baru menyimpan jumlah wahana dalam angka. Array tetap didukung untuk data lama.
+  const jumlahRafting = Number.isFinite(Number(p.jumlahPesertaRafting))
+    ? Number(p.jumlahPesertaRafting)
+    : (Array.isArray(p.pesertaRafting) ? p.pesertaRafting.length : 0);
+  const jumlahJeep = Number.isFinite(Number(p.jumlahPesertaJeep))
+    ? Number(p.jumlahPesertaJeep)
+    : (Array.isArray(p.pesertaJeep) ? p.pesertaJeep.length : 0);
+
+  const wahana = Array.isArray(p.wahana) && p.wahana.length
+    ? p.wahana.join(", ")
+    : (jumlahRafting || jumlahJeep
+        ? [jumlahRafting ? "Rafting Jeram" : "", jumlahJeep ? "Jeep Adventure" : ""].filter(Boolean).join(", ")
+        : "Tidak mengikuti wahana");
+
+  document.querySelector("#result .proof-title").textContent = "BUKTI REGISTRASI FAMILY GATHERING";
 
   dataRows.replaceChildren();
   qrEl.replaceChildren();
   kodeEl.textContent = kode;
+
   function addProofRow(label, value, cls = "") {
     const row = document.createElement("div");
     row.className = "data-row" + (cls ? " " + cls : "");
@@ -270,18 +297,39 @@ function renderParticipant(p) {
     row.append(left, right);
     dataRows.appendChild(row);
   }
-  addProofRow("Nama Peserta", p.nama);
-  addProofRow("Nama Toko", p.toko);
+
+  const formatAnggota = a => {
+    const hubungan = a.hubungan || "Anggota";
+    const usia = String(hubungan).toLowerCase() === "anak" && a.usia !== null && a.usia !== undefined
+      ? `, ${a.usia} tahun`
+      : "";
+    const ukuran = a.ukuran ? ` • Baju ${a.ukuran}` : "";
+    return `${a.nama || "-"} (${hubungan}${usia})${ukuran}`;
+  };
+
+  addProofRow("Nama Penanggung Jawab", p.nama);
+  addProofRow("Bagian / Divisi", p.bagian || p.toko);
   addProofRow("No. WhatsApp", p.wa || p.noWa || p.nomorWhatsApp);
-  addProofRow("Email", p.email);
   addProofRow("Alamat", p.alamat);
-  addProofRow("UKURAN KAOS", p.ukuran, "size-row");
-  new QRCode(qrEl, {text:String(kode), width:390, height:390, correctLevel:QRCode.CorrectLevel.H});
+  addProofRow("Jumlah Anggota", `${jumlahOrang} orang`);
+  addProofRow("Jumlah Anak", `${jumlahAnak} anak`);
+  anggota.forEach((a, i) => addProofRow(`Anggota ${i + 1}`, formatAnggota(a)));
+  addProofRow("Wahana Dipilih", wahana);
+  addProofRow("Peserta Rafting Jeram", `${jumlahRafting} orang`);
+  addProofRow("Peserta Jeep Adventure", `${jumlahJeep} orang`);
+  addProofRow("Tiket / Pembayaran", "GRATIS");
+
+  new QRCode(qrEl, {
+    text: String(kode),
+    width: 390,
+    height: 390,
+    correctLevel: QRCode.CorrectLevel.H
+  });
 
   document.getElementById("copyCodeButton").onclick = async () => {
     try {
       await navigator.clipboard.writeText(String(kode));
-      showStatus("Nomor undian berhasil disalin.");
+      showStatus("Kode registrasi berhasil disalin.");
     } catch (_) {
       const temporary = document.createElement("textarea");
       temporary.value = String(kode);
@@ -289,7 +337,7 @@ function renderParticipant(p) {
       temporary.select();
       document.execCommand("copy");
       temporary.remove();
-      showStatus("Nomor undian berhasil disalin.");
+      showStatus("Kode registrasi berhasil disalin.");
     }
   };
 
@@ -305,31 +353,44 @@ function renderParticipant(p) {
     try {
       saveButton.textContent = "MEMBUAT JPG...";
       await new Promise(resolve => setTimeout(resolve, 500));
-       const qrCanvas = resultEl.querySelector("#qr canvas");
-       if (!qrCanvas) throw new Error("QR Code belum selesai dibuat. Silakan coba lagi.");
+      const qrCanvas = resultEl.querySelector("#qr canvas");
+      if (!qrCanvas) throw new Error("QR Code belum selesai dibuat. Silakan coba lagi.");
+
       const canvas = await html2canvas(resultEl, {
-        scale:2, backgroundColor:"#ffffff", useCORS:true, logging:false, scrollX:0, scrollY:0,
+        scale: 2,
+        backgroundColor: "#ffffff",
+        useCORS: true,
+        logging: false,
+        scrollX: 0,
+        scrollY: 0,
         ignoreElements: element => element.classList && (
-          element.classList.contains("print-btn") || element.classList.contains("copy-code")
+          element.classList.contains("print-btn") ||
+          element.classList.contains("copy-code")
         )
       });
+
       const link = document.createElement("a");
       link.href = canvas.toDataURL("image/jpeg", .95);
-      link.download = kode + (cod ? "-BUKTI-COD.jpg" : "-BUKTI-REGISTRASI.jpg");
+      link.download = kode + "-BUKTI-FAMILY-GATHERING.jpg";
       document.body.appendChild(link);
       link.click();
       link.remove();
 
-      // Jeda sesudah unduhan dimulai agar browser sempat memproses unduhan JPG.
       saveButton.textContent = "JPG DIUNDUH • MENUNGGU 3 DETIK...";
       showStatus("Bukti JPG dibuat. WhatsApp peserta akan dibuka setelah jeda 3 detik.");
       await new Promise(resolve => setTimeout(resolve, 3000));
 
-      const pesanWA = "Halo " + (p.nama || "Peserta") +
-        ", bukti registrasi Roadshow Sertifikasi Profesi BNSP TESPOIN DPD Majalengka Anda sudah dibuat." +
-        "\nKode registrasi / nomor undian doorprize: " + kode +
-        "\nUkuran kaos: " + (p.ukuran || "-") +
-        "\nMohon simpan bukti JPG dan tunjukkan saat registrasi ulang. Terima kasih.";
+      const daftarAnggota = anggota.map(formatAnggota).join("\n");
+      const pesanWA =
+        "Halo " + (p.nama || "Peserta") +
+        ", bukti registrasi Family Gathering Ariera Teknologi sudah dibuat." +
+        "\nKode registrasi keluarga: " + kode +
+        "\nJumlah anggota: " + jumlahOrang + " orang" +
+        "\nAnggota keluarga:\n" + daftarAnggota +
+        "\nPeserta Rafting Jeram: " + jumlahRafting + " orang" +
+        "\nPeserta Jeep Adventure: " + jumlahJeep + " orang" +
+        "\nMohon simpan bukti JPG dan tunjukkan QR Code kepada panitia. Terima kasih.";
+
       const linkWA = "https://wa.me/" + nomorWA + "?text=" + encodeURIComponent(pesanWA);
       showStatus("JPG sudah diunduh. Membuka WhatsApp peserta...");
       window.location.href = linkWA;
