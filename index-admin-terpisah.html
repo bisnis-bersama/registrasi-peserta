@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Admin ARIERA TEKNOLOGI</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:#f3f3f3;
+  color:#222;
+}
+
+.wrap{
+  max-width:1100px;
+  margin:auto;
+  padding:18px;
+}
+
+.header{
+  background:#111;
+  color:#fff;
+  border-radius:20px;
+  padding:24px 20px;
+  text-align:center;
+  box-shadow:0 5px 20px rgba(0,0,0,.12);
+}
+
+.header h1{
+  margin:0;
+  color:#f5c400;
+  font-size:25px;
+}
+
+.header p{
+  margin:7px 0 0;
+  color:#ddd;
+  font-size:14px;
+}
+
+.badge{
+  display:inline-block;
+  margin-top:12px;
+  background:#f5c400;
+  color:#111;
+  border-radius:20px;
+  padding:6px 12px;
+  font-size:12px;
+  font-weight:900;
+}
+
+/* =========================
+   TOMBOL
+========================= */
+
+.top-button{
+  display:flex;
+  gap:10px;
+  margin:16px 0;
+  flex-wrap:wrap;
+}
+
+.btn{
+  border:0;
+  border-radius:10px;
+  padding:11px 15px;
+  font-size:13px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.btn-refresh{
+  background:#198754;
+  color:#fff;
+}
+
+.btn-setting{
+  background:#f5c400;
+  color:#111;
+}
+
+/* =========================
+   STATUS
+========================= */
+
+.status{
+  display:none;
+  padding:11px 14px;
+  border-radius:10px;
+  margin-bottom:15px;
+  font-size:13px;
+  font-weight:700;
+}
+
+.status.show{
+  display:block;
+}
+
+.status.ok{
+  background:#dff5e4;
+  color:#087b25;
+}
+
+.status.err{
+  background:#ffe1e1;
+  color:#a00000;
+}
+
+/* =========================
+   KARTU UTAMA
+========================= */
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:13px;
+}
+
+.stat{
+  background:#fff;
+  border-radius:15px;
+  padding:18px;
+  box-shadow:0 3px 12px rgba(0,0,0,.06);
+  border-left:5px solid #111;
+}
+
+.stat.green{
+  border-left-color:#198754;
+}
+
+.stat.red{
+  border-left-color:#dc3545;
+}
+
+.stat.orange{
+  border-left-color:#f59e0b;
+}
+
+.stat.blue{
+  border-left-color:#0d6efd;
+}
+
+.stat.gray{
+  border-left-color:#64748b;
+}
+
+.label{
+  font-size:12px;
+  color:#777;
+  font-weight:800;
+}
+
+.number{
+  font-size:30px;
+  font-weight:900;
+  margin-top:6px;
+}
+
+/* =========================
+   SECTION
+========================= */
+
+.section{
+  margin-top:17px;
+  background:#fff;
+  border-radius:16px;
+  padding:18px;
+  box-shadow:0 3px 12px rgba(0,0,0,.06);
+}
+
+.section-title{
+  font-size:17px;
+  font-weight:900;
+  margin-bottom:15px;
+}
+
+/* =========================
+   KAOS
+========================= */
+
+.kaos-grid{
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:6px;
+}
+
+.kaos{
+  min-width:0;
+  background:#f7f7f7;
+  border:1px solid #e5e5e5;
+  border-radius:10px;
+  padding:10px 2px;
+  text-align:center;
+}
+
+.kaos-name{
+  font-size:12px;
+  font-weight:900;
+  color:#666;
+  white-space:nowrap;
+  letter-spacing:-.3px;
+}
+
+.kaos-number{
+  font-size:23px;
+  font-weight:900;
+  margin-top:4px;
+}
+
+/* =========================
+   KEHADIRAN
+========================= */
+
+.attendance{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.att-card{
+  background:#f7f7f7;
+  border-radius:12px;
+  padding:18px;
+  text-align:center;
+}
+
+.att-title{
+  font-size:13px;
+  color:#666;
+  font-weight:800;
+}
+
+.att-number{
+  font-size:32px;
+  font-weight:900;
+  margin-top:6px;
+}
+
+/* =========================
+   MENU
+========================= */
+
+.menu{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:14px;
+  margin-top:17px;
+}
+
+.menu a{
+  text-decoration:none;
+  color:#222;
+  background:#fff;
+  border-radius:16px;
+  padding:20px;
+  display:flex;
+  align-items:center;
+  gap:15px;
+  box-shadow:0 3px 15px rgba(0,0,0,.07);
+  transition:.15s;
+}
+
+.menu a:active{
+  transform:scale(.98);
+}
+
+.icon{
+  width:50px;
+  height:50px;
+  border-radius:13px;
+  background:#f5c400;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:24px;
+  flex:none;
+}
+
+.menu h3{
+  margin:0 0 5px;
+  font-size:17px;
+}
+
+.menu p{
+  margin:0;
+  color:#777;
+  font-size:12px;
+  line-height:1.4;
+}
+
+/* =========================
+   CATATAN
+========================= */
+
+.note{
+  margin-top:16px;
+  background:#fff8d8;
+  border-left:4px solid #f5c400;
+  padding:12px;
+  border-radius:9px;
+  font-size:12px;
+  color:#555;
+  line-height:1.5;
+}
+
+.logout{
+  width:100%;
+  margin-top:18px;
+  padding:13px;
+  border:0;
+  border-radius:12px;
+  background:#222;
+  color:#fff;
+  font-weight:800;
+  cursor:pointer;
+}
+
+/* =========================
+   LOADING
+========================= */
+
+.loading{
+  text-align:center;
+  color:#777;
+  font-size:12px;
+  margin-top:14px;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width:800px){
+
+  .stats{
+    grid-template-columns:repeat(2,1fr);
+  }
+
+}
+
+@media(max-width:650px){
+
+  .menu{
+    grid-template-columns:1fr;
+  }
+
+}
+
+@media(max-width:450px){
+
+  .wrap{
+    padding:12px;
+  }
+
+  .header{
+    padding:20px 15px;
+  }
+
+  .header h1{
+    font-size:21px;
+  }
+
+  .stats{
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+
+  .stat{
+    padding:14px;
+  }
+
+  .number{
+    font-size:24px;
+  }
+
+  .section{
+    padding:12px;
+  }
+
+  .section-title{
+    font-size:15px;
+    margin-bottom:10px;
+  }
+
+  .kaos-grid{
+    grid-template-columns:repeat(7,minmax(0,1fr));
+    gap:4px;
+  }
+
+  .kaos{
+    padding:8px 1px;
+    border-radius:8px;
+  }
+
+  .kaos-name{
+    font-size:9px;
+    letter-spacing:-.5px;
+  }
+
+  .kaos-number{
+    font-size:19px;
+    margin-top:3px;
+  }
+
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+
+  <div class="header">
+
+    <h1>ARIERA TEKNOLOGI</h1>
+
+    <p>
+      ADMIN PANITIA — SISTEM REGISTRASI PESERTA
+    </p>
+
+    <div class="badge">
+      HALAMAN ADMIN
+    </div>
+
+  </div>
+
+
+  <!-- TOMBOL -->
+
+  <div class="top-button">
+
+    <button
+      class="btn btn-refresh"
+      onclick="loadDashboard()">
+
+      ↻ MUAT ULANG DATA
+
+    </button>
+
+    <button
+      id="btnPengaturanAcara"
+      class="btn btn-setting"
+      onclick="location.href='pengaturan.html'">
+
+      ⚙ PENGATURAN ACARA
+
+    </button>
+
+  </div>
+
+
+  <div
+    id="status"
+    class="status">
+  </div>
+
+
+  <!-- =========================
+       RINGKASAN
+  ========================== -->
+
+  <div class="stats">
+
+    <!-- TOTAL -->
+
+    <div class="stat">
+
+      <div class="label">
+        TOTAL KELUARGA
+      </div>
+
+      <div
+        class="number"
+        id="total">
+        0
+      </div>
+
+    </div>
+
+
+    <!-- TOTAL ORANG DALAM SELURUH KELUARGA -->
+    <div class="stat orange">
+      <div class="label">TOTAL ORANG</div>
+      <div class="number" id="totalOrang">0</div>
+    </div>
+
+    <!-- HADIR -->
+
+    <div class="stat blue">
+
+      <div class="label">
+        KELUARGA SUDAH HADIR
+      </div>
+
+      <div
+        class="number"
+        id="hadir">
+        0
+      </div>
+
+    </div>
+
+
+    <!-- BELUM HADIR -->
+
+    <div class="stat gray">
+
+      <div class="label">
+        KELUARGA BELUM HADIR
+      </div>
+
+      <div
+        class="number"
+        id="belumHadir">
+        0
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================
+       UKURAN KAOS
+  ========================== -->
+
+  <div class="section">
+    <div class="section-title">👕 UKURAN KAOS DEWASA</div>
+    <div class="kaos-grid"><div class="kaos"><div class="kaos-name">S</div><div class="kaos-number" id="kaosDewasaS">0</div></div><div class="kaos"><div class="kaos-name">M</div><div class="kaos-number" id="kaosDewasaM">0</div></div><div class="kaos"><div class="kaos-name">L</div><div class="kaos-number" id="kaosDewasaL">0</div></div><div class="kaos"><div class="kaos-name">XL</div><div class="kaos-number" id="kaosDewasaXL">0</div></div><div class="kaos"><div class="kaos-name">2XL</div><div class="kaos-number" id="kaosDewasaXXL">0</div></div><div class="kaos"><div class="kaos-name">3XL</div><div class="kaos-number" id="kaosDewasaXXXL">0</div></div><div class="kaos"><div class="kaos-name">4XL</div><div class="kaos-number" id="kaosDewasaXXXXL">0</div></div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">👕 UKURAN KAOS ANAK</div>
+    <div class="kaos-grid"><div class="kaos"><div class="kaos-name">M</div><div class="kaos-number" id="kaosAnakM">0</div></div><div class="kaos"><div class="kaos-name">L</div><div class="kaos-number" id="kaosAnakL">0</div></div><div class="kaos"><div class="kaos-name">XL</div><div class="kaos-number" id="kaosAnakXL">0</div></div><div class="kaos"><div class="kaos-name">2XL</div><div class="kaos-number" id="kaosAnakXXL">0</div></div></div>
+  </div>
+
+  <!-- =========================
+       KEHADIRAN
+  ========================== -->
+
+  <div class="section">
+
+    <div class="section-title">
+      📋 KEHADIRAN PESERTA
+    </div>
+
+    <div class="attendance">
+
+      <div class="att-card">
+
+        <div class="att-title">
+          SUDAH HADIR
+        </div>
+
+        <div
+          class="att-number"
+          id="hadir2">
+          0
+        </div>
+
+      </div>
+
+
+      <div class="att-card">
+
+        <div class="att-title">
+          BELUM HADIR
+        </div>
+
+        <div
+          class="att-number"
+          id="belumHadir2">
+          0
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================
+       REKAP WAHANA PER ORANG
+  ========================== -->
+  <div class="section">
+    <div class="section-title">🚙 REKAP PILIHAN WAHANA</div>
+    <div class="attendance">
+      <div class="att-card"><div class="att-title">RAFTING JERAM</div><div class="att-number" id="jumlahRafting">0</div><div class="label">orang</div></div>
+      <div class="att-card"><div class="att-title">JEEP ADVENTURE</div><div class="att-number" id="jumlahJeep">0</div><div class="label">orang</div></div>
+    </div>
+  </div>
+
+  <!-- =========================
+       MENU ADMIN
+  ========================== -->
+
+  <div class="menu">
+
+
+
+
+    <a href="peserta.html">
+
+      <div class="icon">
+        👥
+      </div>
+
+      <div>
+
+        <h3>
+          Data Peserta
+        </h3>
+
+        <p>
+          Lihat data dan detail seluruh peserta terdaftar.
+        </p>
+
+      </div>
+
+    </a>
+
+
+ 
+
+    <a href="registrasi-ulang.html">
+
+      <div class="icon">
+        📷
+      </div>
+
+      <div>
+
+        <h3>
+          Registrasi Ulang
+        </h3>
+
+        <p>
+          Scan QR peserta saat hari acara
+          dan catat kehadiran.
+        </p>
+
+      </div>
+
+    </a>
+
+
+    <a href="bukti.html">
+
+      <div class="icon">
+        💰
+      </div>
+
+      <div>
+
+        <h3>
+          Cek Data peserta
+        </h3>
+
+        <p>
+          Melihat data peserta jika QR code hilang
+        </p>
+
+      </div>
+
+    </a>
+
+
+    <a id="menuPengaturanAcara" href="pengaturan.html">
+
+      <div class="icon">
+        ⚙️
+      </div>
+
+      <div>
+
+        <h3>
+          Pengaturan Acara
+        </h3>
+
+        <p>
+          Atur tanggal, lokasi, benefit, petugas, dan status pendaftaran acara gratis.
+        </p>
+
+      </div>
+
+    </a>
+
+
+    
+
+    <a href="rab.html">
+
+      <div class="icon">
+        📊
+      </div>
+
+      <div>
+
+        <h3>
+          RAB Acara
+        </h3>
+
+        <p>
+          Kelola rencana anggaran, alokasi dana, dan kebutuhan biaya acara.
+        </p>
+
+      </div>
+
+    </a>
+
+
+
+<a href="dashboard-ringkasan-keuangan.html">
+
+      <div class="icon">
+        💳
+      </div>
+
+      <div>
+
+        <h3>
+          REKAPITULASI
+        </h3>
+
+        <p>
+          Lihat rekap acara.
+        </p>
+
+      </div>
+
+    </a>
+
+  </div>
+
+
+  <!-- CATATAN -->
+
+  <div class="note">
+
+    <b>Catatan:</b>
+
+    Acara ini GRATIS dan tidak dipungut biaya. QR peserta digunakan untuk verifikasi identitas dan mencatat kehadiran saat registrasi ulang.
+
+  </div>
+
+
+  <button
+    class="logout"
+    onclick="logout()">
+
+    KELUAR ADMIN
+
+  </button>
+
+
+  <div
+    id="loading"
+    class="loading">
+
+    Memuat data...
+
+  </div>
+
+</div>
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCqbU5GLYNYN5cp8kg8VhBYGa68tZ7ztfc",
+  authDomain: "evenhub-indonesia.firebaseapp.com",
+  projectId: "evenhub-indonesia",
+  storageBucket: "evenhub-indonesia.firebasestorage.app",
+  messagingSenderId: "1050371321105",
+  appId: "1:1050371321105:web:216747942185736626f0b0"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+let currentRole = '';
+
+function waitForAuth(){
+  return new Promise(resolve => {
+    const unsub = auth.onAuthStateChanged(user => {
+      unsub();
+      resolve(user);
+    });
+  });
+}
+
+async function requireAdmin(){
+  const user = await waitForAuth();
+  if(!user){
+    window.location.href = 'login-panitia.html';
+    return false;
+  }
+
+  try{
+    const snap = await db.collection('users').doc(user.uid).get();
+    const role = snap.exists ? String(snap.data().role || '').toLowerCase() : '';
+    if(!['admin','owner'].includes(role)){
+      alert('Akses ditolak. Halaman ini khusus Admin dan Owner.');
+      await auth.signOut();
+      window.location.href = 'login-panitia.html';
+      return false;
+    }
+    currentRole = role;
+    // Menu pengaturan acara hanya ditampilkan untuk Admin.
+    const btnPengaturan = document.getElementById('btnPengaturanAcara');
+    const menuPengaturan = document.getElementById('menuPengaturanAcara');
+    if(currentRole === 'owner'){
+      if(btnPengaturan) btnPengaturan.style.display = 'none';
+      if(menuPengaturan) menuPengaturan.style.display = 'none';
+    }
+    return true;
+  }catch(err){
+    console.error(err);
+    alert('Gagal memeriksa hak akses Admin.');
+    await auth.signOut();
+    window.location.href = 'login-panitia.html';
+    return false;
+  }
+}
+
+/* =========================
+   HELPER
+========================= */
+
+function clean(value){
+
+  return String(
+    value ?? ''
+  ).trim();
+
+}
+
+
+function upper(value){
+
+  return clean(value)
+    .toUpperCase();
+
+}
+
+
+/* =========================
+   STATUS
+========================= */
+
+function showStatus(
+  message,
+  type
+){
+
+  const el =
+    document.getElementById(
+      'status'
+    );
+
+  el.textContent =
+    message;
+
+  el.className =
+    'status show ' +
+    (type || '');
+
+}
+
+
+/* =========================
+   LOAD DASHBOARD
+========================= */
+
+async function loadDashboard(){
+
+  document.getElementById('loading').textContent =
+    'Mengambil data peserta dari Firestore...';
+  showStatus('Mengambil data peserta dari Firestore...', '');
+
+  try{
+    // Baca langsung dari koleksi Firestore, bukan Apps Script/Spreadsheet.
+    const snapshot = await db.collection('peserta').get({ source: 'server' });
+    const peserta = snapshot.docs.map(docSnap => {
+      const data = docSnap.data() || {};
+      return { ...data, _docId: docSnap.id };
+    });
+
+    hitungDashboard(peserta);
+    showStatus('Dashboard diperbarui dari Firestore — ' + peserta.length + ' peserta.', 'ok');
+
+  }catch(error){
+    console.error('Gagal membaca peserta dari Firestore:', error);
+    showStatus('Gagal memuat data Firestore: ' + (error.message || error), 'err');
+
+  }finally{
+    document.getElementById('loading').textContent =
+      'Sumber data: Firebase Firestore.';
+  }
+}
+
+
+
+/* =========================
+   HITUNG DASHBOARD
+========================= */
+
+function hitungDashboard(peserta){
+  const totalKeluarga=peserta.length;
+  const totalOrang=peserta.reduce((n,p)=>n+Math.max(1,Array.isArray(p.anggota)&&p.anggota.length?p.anggota.length:1),0);
+  // Status kehadiran pada database disimpan per registrasi/keluarga.
+  const hadir=peserta.filter(p=>upper(p.statusKehadiran)==='HADIR');
+  const belumHadir=peserta.filter(p=>upper(p.statusKehadiran)!=='HADIR');
+  const kaosDewasa={S:0,M:0,L:0,XL:0,XXL:0,XXXL:0,XXXXL:0};
+  const kaosAnak={M:0,L:0,XL:0,XXL:0};
+  let jumlahRafting=0,jumlahJeep=0;
+  function normalisasiUkuran(v){const x=upper(v).replace(/\s+/g,'').replace(/\//g,'');if(x==='4XL'||x==='XXXXL'||x==='XXXXL4XL')return 'XXXXL';const m=x.match(/^(M|L|XL|XXL|XXXL|XXXXL)(?:=|$)/);return m?m[1]:x;}
+  // Mendukung skema terbaru (jumlahPesertaRafting/Jeep berupa angka)
+  // sekaligus data lama yang menyimpan pesertaRafting/pesertaJeep berupa array.
+  function jumlahWahana(p, fieldJumlah, fieldDaftar){
+    const nilai=p[fieldJumlah];
+    if(nilai!==undefined && nilai!==null && String(nilai).trim()!==''){
+      const angka=Number(nilai);
+      return Number.isFinite(angka) && angka>=0 ? Math.floor(angka) : 0;
+    }
+    return Array.isArray(p[fieldDaftar]) ? p[fieldDaftar].length : 0;
+  }
+  peserta.forEach(p=>{
+    const anggota=Array.isArray(p.anggota)&&p.anggota.length?p.anggota:[{nama:p.nama,hubungan:'Peserta Utama',ukuran:p.ukuran}];
+    anggota.forEach(a=>{
+      const u=normalisasiUkuran(a.ukuran||'');
+      const anak=upper(a.hubungan)==='ANAK';
+      const target=anak?kaosAnak:kaosDewasa;
+      if(Object.prototype.hasOwnProperty.call(target,u))target[u]++;
+    });
+    jumlahRafting+=jumlahWahana(p,'jumlahPesertaRafting','pesertaRafting');
+    jumlahJeep+=jumlahWahana(p,'jumlahPesertaJeep','pesertaJeep');
+  });
+  document.getElementById('total').textContent=totalKeluarga;
+  document.getElementById('totalOrang').textContent=totalOrang;
+  document.getElementById('hadir').textContent=hadir.length;
+  document.getElementById('belumHadir').textContent=belumHadir.length;
+  document.getElementById('hadir2').textContent=hadir.length;
+  document.getElementById('belumHadir2').textContent=belumHadir.length;
+  Object.keys(kaosDewasa).forEach(k=>{document.getElementById('kaosDewasa'+k).textContent=kaosDewasa[k];});
+  Object.keys(kaosAnak).forEach(k=>{document.getElementById('kaosAnak'+k).textContent=kaosAnak[k];});
+  document.getElementById('jumlahRafting').textContent=jumlahRafting;
+  document.getElementById('jumlahJeep').textContent=jumlahJeep;
+}
+
+
+/* =========================
+   LOGOUT
+========================= */
+
+function logout(){
+
+  if(
+    confirm(
+      'Keluar dari halaman admin?'
+    )
+  ){
+
+    auth.signOut().finally(() => {
+      window.location.href = 'login-panitia.html';
+    });
+
+  }
+
+}
+
+
+/* =========================
+   START
+========================= */
+
+(async function(){
+  const ok = await requireAdmin();
+  if(ok) loadDashboard();
+})();
+
+</script>
+
+</body>
+</html>
