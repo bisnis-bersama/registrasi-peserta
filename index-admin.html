@@ -992,11 +992,21 @@ function hitungDashboard(peserta){
   const kaos={S:0,M:0,L:0,XL:0,XXL:0,XXXL:0,XXXXL:0};
   let jumlahRafting=0,jumlahJeep=0;
   function normalisasiUkuran(v){const x=upper(v).replace(/\s+/g,'').replace(/\//g,'');if(x==='4XL'||x==='XXXXL'||x==='XXXXL4XL')return 'XXXXL';return x;}
+  // Mendukung skema terbaru (jumlahPesertaRafting/Jeep berupa angka)
+  // sekaligus data lama yang menyimpan pesertaRafting/pesertaJeep berupa array.
+  function jumlahWahana(p, fieldJumlah, fieldDaftar){
+    const nilai=p[fieldJumlah];
+    if(nilai!==undefined && nilai!==null && String(nilai).trim()!==''){
+      const angka=Number(nilai);
+      return Number.isFinite(angka) && angka>=0 ? Math.floor(angka) : 0;
+    }
+    return Array.isArray(p[fieldDaftar]) ? p[fieldDaftar].length : 0;
+  }
   peserta.forEach(p=>{
     const anggota=Array.isArray(p.anggota)&&p.anggota.length?p.anggota:[{nama:p.nama,ukuran:p.ukuran}];
     anggota.forEach(a=>{const u=normalisasiUkuran(a.ukuran||'');if(Object.prototype.hasOwnProperty.call(kaos,u))kaos[u]++;});
-    jumlahRafting+=Array.isArray(p.pesertaRafting)?p.pesertaRafting.length:0;
-    jumlahJeep+=Array.isArray(p.pesertaJeep)?p.pesertaJeep.length:0;
+    jumlahRafting+=jumlahWahana(p,'jumlahPesertaRafting','pesertaRafting');
+    jumlahJeep+=jumlahWahana(p,'jumlahPesertaJeep','pesertaJeep');
   });
   document.getElementById('total').textContent=totalKeluarga;
   document.getElementById('totalOrang').textContent=totalOrang;
