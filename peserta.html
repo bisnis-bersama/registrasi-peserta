@@ -31,8 +31,11 @@
     <label>Nama toko<input id="eToko" class="search" style="margin:6px 0 0" /></label>
     <label>Nomor WhatsApp<input id="eWa" class="search" style="margin:6px 0 0" readonly /><small style="color:#777">Nomor WhatsApp dikunci karena menjadi identitas pencegah pendaftaran keluarga ganda.</small></label>
     <label>Alamat<input id="eAlamat" class="search" style="margin:6px 0 0" /></label>
-    <label>Email<input id="eEmail" class="search" style="margin:6px 0 0" /></label>
-    <label>Ukuran kaos<input id="eUkuran" class="search" style="margin:6px 0 0" /></label>
+    <h3 style="margin:8px 0 0">Anggota keluarga & ukuran kaos</h3>
+    <div id="eAnggota" style="display:grid;gap:10px"></div>
+    <h3 style="margin:8px 0 0">Jumlah peserta wahana</h3>
+    <label>Peserta Rafting (orang)<input id="eRafting" type="number" min="0" step="1" class="search" style="margin:6px 0 0" /></label>
+    <label>Peserta Jeep Adventure (orang)<input id="eJeep" type="number" min="0" step="1" class="search" style="margin:6px 0 0" /></label>
 
     <div id="eMsg" class="msg" aria-live="polite"></div>
     <button id="eSave" class="confirm" type="button" onclick="saveEditPeserta()">SIMPAN PERUBAHAN</button>
@@ -41,7 +44,7 @@
 </div>
 
 <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-box"><div class="modal-head"><div><h2 id="modalTitle" style="margin:0">DETAIL REGISTRASI PESERTA</h2><div style="color:#777;font-size:13px;margin-top:5px">Tiket kegiatan ini GRATIS dan tidak dipungut biaya.</div></div><button class="close" onclick="closeModal()" aria-label="Tutup">×</button></div>
-<div class="detail"><div class="row"><span>Kode Registrasi</span><b id="mKode">-</b></div><div class="row"><span>Nama Peserta</span><b id="mNama">-</b></div><div class="row"><span>Nama Toko / Bagian</span><b id="mToko">-</b></div><div class="row"><span>No. WhatsApp</span><b id="mWa">-</b></div><div class="row"><span>Alamat</span><b id="mAlamat">-</b></div><div class="row"><span>Anggota Keluarga</span><b id="mAnggota">-</b></div><div class="row"><span>Wahana</span><b id="mWahana">-</b></div><div class="row"><span>Peserta Rafting</span><b id="mRafting">-</b></div><div class="row"><span>Peserta Jeep Adventure</span><b id="mJeep">-</b></div><div class="row"><span>Email</span><b id="mEmail">-</b></div><div class="row"><span>Ukuran Kaos Dewasa</span><b id="mUkuranDewasa">-</b></div><div class="row"><span>Ukuran Kaos Anak</span><b id="mUkuranAnak">-</b></div><div class="row"><span>Tiket</span><b>GRATIS — TIDAK ADA PEMBAYARAN</b></div><div class="row"><span>Status Kehadiran</span><b id="mHadir">-</b></div><div class="row"><span>Jam Check-in</span><b id="mCheckin">-</b></div></div><div id="modalMsg" class="msg" aria-live="polite"></div></div></div>
+<div class="detail"><div class="row"><span>Kode Registrasi</span><b id="mKode">-</b></div><div class="row"><span>Nama Peserta</span><b id="mNama">-</b></div><div class="row"><span>Nama Toko / Bagian</span><b id="mToko">-</b></div><div class="row"><span>No. WhatsApp</span><b id="mWa">-</b></div><div class="row"><span>Alamat</span><b id="mAlamat">-</b></div><div class="row"><span>Anggota Keluarga</span><b id="mAnggota">-</b></div><div class="row"><span>Wahana</span><b id="mWahana">-</b></div><div class="row"><span>Peserta Rafting</span><b id="mRafting">-</b></div><div class="row"><span>Peserta Jeep Adventure</span><b id="mJeep">-</b></div><div class="row"><span>Ukuran Kaos Dewasa</span><b id="mUkuranDewasa">-</b></div><div class="row"><span>Ukuran Kaos Anak</span><b id="mUkuranAnak">-</b></div><div class="row"><span>Tiket</span><b>GRATIS — TIDAK ADA PEMBAYARAN</b></div><div class="row"><span>Status Kehadiran</span><b id="mHadir">-</b></div><div class="row"><span>Jam Check-in</span><b id="mCheckin">-</b></div></div><div id="modalMsg" class="msg" aria-live="polite"></div></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
@@ -97,8 +100,8 @@ async function hapusPesertaTerpilih(){
 function tanggalFile(){const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');}
 function backupExcel(){
  if(!peserta.length){alert('Belum ada data peserta untuk dibackup.');return;}
- const headers=['KODE','NAMA','TOKO','WA','EMAIL','ALAMAT','ANGGOTA KELUARGA','WAHANA','KAOS DEWASA','KAOS ANAK','TIKET','STATUS KEHADIRAN','JAM CHECK-IN'];
- const rows=peserta.map(p=>[p.kode,p.nama,p.toko,p.wa,p.email,p.alamat,(p.anggota||[]).map(a=>(a.nama||'')+' ('+(a.ukuran||'-')+')').join(', '),(p.wahana||[]).join(', '),formatUkuranKelompok(p,false),formatUkuranKelompok(p,true),'GRATIS',p.statusKehadiran,p.jamCheckin]);
+ const headers=['KODE','NAMA','TOKO','WA','ALAMAT','ANGGOTA KELUARGA','WAHANA','KAOS DEWASA','KAOS ANAK','TIKET','STATUS KEHADIRAN','JAM CHECK-IN'];
+ const rows=peserta.map(p=>[p.kode,p.nama,p.toko,p.wa,p.alamat,(p.anggota||[]).map(a=>(a.nama||'')+' ('+(a.ukuran||'-')+')').join(', '),(p.wahana||[]).join(', '),formatUkuranKelompok(p,false),formatUkuranKelompok(p,true),'GRATIS',p.statusKehadiran,p.jamCheckin]);
  const csv='\uFEFF'+[headers,...rows].map(row=>row.map(value=>'"'+String(value==null?'':value).replace(/"/g,'""')+'"').join(';')).join('\r\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Backup_Data_Peserta_TESPOIN_'+tanggalFile()+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
@@ -116,46 +119,37 @@ $('mKode').textContent=p.kode||'-';$('mNama').textContent=p.nama||'-';$('mToko')
 const jumlahJeep=Number(p.jumlahPesertaJeep)||((p.pesertaJeep||[]).length);
 $('mRafting').textContent=jumlahRafting>0?jumlahRafting+' orang':'0 orang';
 $('mJeep').textContent=jumlahJeep>0?jumlahJeep+' orang':'0 orang';
-$('mEmail').textContent=p.email||'Belum diisi';$('mUkuranDewasa').textContent=formatUkuranKelompok(p,false);$('mUkuranAnak').textContent=formatUkuranKelompok(p,true);const attended=roleName(p.statusKehadiran)==='hadir';$('mHadir').innerHTML='<span class="badge '+(attended?'hadir':'')+'">'+(attended?'HADIR':'BELUM HADIR')+'</span>';$('mCheckin').textContent=p.jamCheckin||'-';}
+$('mUkuranDewasa').textContent=formatUkuranKelompok(p,false);$('mUkuranAnak').textContent=formatUkuranKelompok(p,true);const attended=roleName(p.statusKehadiran)==='hadir';$('mHadir').innerHTML='<span class="badge '+(attended?'hadir':'')+'">'+(attended?'HADIR':'BELUM HADIR')+'</span>';$('mCheckin').textContent=p.jamCheckin||'-';}
 function closeModal(){$('modal').classList.remove('show');document.body.style.overflow='';selected=null;}
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal();});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 
 function normalisasiWa(v){let n=String(v||'').replace(/\D/g,'');if(n.startsWith('0'))n='62'+n.slice(1);else if(n.startsWith('8'))n='62'+n;return n;}
 let editingParticipant=null;
-let editingFileName='';
-
+const pilihanUkuranDewasa=['S','M','L','XL','XXL','XXXL','XXXXL / 4XL'];
+const pilihanUkuranAnak=['M = 44 X 58','L = 46 X 60','XL = 50 X 62','XXL = 55 X 65'];
 function editPeserta(id){
   if(currentRole!=='admin'){alert('Hanya Admin yang dapat mengedit peserta.');return;}
-  const p=peserta.find(x=>x._docId===id);
-  if(!p){alert('Data peserta tidak ditemukan.');return;}
-  editingParticipant=p;
-  editingFileName=p.buktiNama||'';
-  $('eKode').textContent=p.kode||'-';
-  $('eNama').value=p.nama||'';
-  $('eToko').value=p.toko||'';
-  $('eWa').value=p.wa||'';$('eWa').title='Nomor WhatsApp menjadi kunci pencegah pendaftaran ganda dan tidak dapat diubah dari formulir edit.';
-  $('eAlamat').value=p.alamat||'';
-  $('eEmail').value=p.email||'';
-  $('eUkuran').value=p.ukuran||'';
-  $('eMsg').className='msg';$('eMsg').textContent='';
-  $('eSave').disabled=false;$('eSave').textContent='SIMPAN PERUBAHAN';
-  $('editModal').classList.add('show');
+  const p=peserta.find(x=>x._docId===id);if(!p){alert('Data peserta tidak ditemukan.');return;}
+  editingParticipant=p;$('eKode').textContent=p.kode||'-';$('eNama').value=p.nama||'';$('eToko').value=p.toko||p.bagian||'';$('eWa').value=p.wa||'';$('eAlamat').value=p.alamat||'';
+  const anggota=(p.anggota&&p.anggota.length)?p.anggota:[{nama:p.nama,hubungan:'Peserta Utama',usia:null,ukuran:p.ukuran||''}];
+  $('eAnggota').innerHTML=anggota.map((a,i)=>{const anak=a.hubungan==='Anak';const opts=(anak?pilihanUkuranAnak:pilihanUkuranDewasa).map(v=>`<option value="${v}" ${String(a.ukuran||'')===v?'selected':''}>${v}</option>`).join('');return `<div class="proof" data-anggota-index="${i}"><b>${anak?'Anak':(a.hubungan||'Dewasa')}</b><label style="display:block;margin-top:8px">Nama<input class="search e-anggota-nama" value="${esc(a.nama||'')}" style="margin:5px 0 0"></label>${anak?`<label style="display:block">Usia (tahun)<input class="search e-anggota-usia" type="number" min="0" value="${a.usia??''}" style="margin:5px 0 0"></label>`:''}<label style="display:block">Ukuran kaos ${anak?'anak':'dewasa'}<select class="search e-anggota-ukuran" style="margin:5px 0 0"><option value="">Pilih ukuran</option>${opts}</select></label></div>`;}).join('');
+  $('eRafting').value=Number(p.jumlahPesertaRafting)||((p.pesertaRafting||[]).length)||0;$('eJeep').value=Number(p.jumlahPesertaJeep)||((p.pesertaJeep||[]).length)||0;
+  $('eMsg').className='msg';$('eMsg').textContent='';$('eSave').disabled=false;$('eSave').textContent='SIMPAN PERUBAHAN';$('editModal').classList.add('show');
 }
-
-function closeEditModal(){
-  $('editModal').classList.remove('show');
-  editingParticipant=null;
-}
-
+function closeEditModal(){$('editModal').classList.remove('show');editingParticipant=null;}
 $('editModal').addEventListener('click',e=>{if(e.target===$('editModal'))closeEditModal();});
-
 async function saveEditPeserta(){
-  if(currentRole!=='admin'){alert('Hanya Admin yang dapat mengedit peserta.');return;}
-  const p=editingParticipant;if(!p)return;
-  const nama=$('eNama').value.trim(),toko=$('eToko').value.trim(),wa=$('eWa').value.trim(),alamat=$('eAlamat').value.trim(),email=$('eEmail').value.trim().toLowerCase(),ukuran=$('eUkuran').value.trim();
+  if(currentRole!=='admin'){alert('Hanya Admin yang dapat mengedit peserta.');return;}const p=editingParticipant;if(!p)return;
+  const nama=$('eNama').value.trim(),toko=$('eToko').value.trim(),wa=$('eWa').value.trim(),alamat=$('eAlamat').value.trim();
+  const anggota=[...$('eAnggota').querySelectorAll('[data-anggota-index]')].map((el)=>{const old=(p.anggota||[])[Number(el.dataset.anggotaIndex)]||{};const anak=old.hubungan==='Anak';return {...old,nama:el.querySelector('.e-anggota-nama').value.trim(),usia:anak?Number(el.querySelector('.e-anggota-usia').value):null,ukuran:el.querySelector('.e-anggota-ukuran').value};});
+  const rafting=Math.max(0,Math.floor(Number($('eRafting').value)||0)),jeep=Math.max(0,Math.floor(Number($('eJeep').value)||0));
   if(!nama||!wa){$('eMsg').className='msg err';$('eMsg').textContent='Nama dan WhatsApp wajib diisi.';return;}
+  if(anggota.some(a=>!a.nama||!a.ukuran||(a.hubungan==='Anak'&&(!Number.isFinite(a.usia)||a.usia<0)))){$('eMsg').className='msg err';$('eMsg').textContent='Lengkapi nama, usia anak, dan ukuran kaos setiap anggota.';return;}
+  const maksimalRafting=anggota.filter(a=>a.hubungan!=='Anak'||Number(a.usia)>=6).length;
+  if(rafting>maksimalRafting||jeep>anggota.length){$('eMsg').className='msg err';$('eMsg').textContent='Jumlah rafting tidak boleh melebihi anggota yang memenuhi syarat (usia anak minimal 6 tahun), dan Jeep tidak boleh melebihi total anggota.';return;}
+  const wahana=[...(p.wahana||[])].filter(x=>x!=='Rafting Jeram'&&x!=='Jeep Adventure');if(rafting>0)wahana.push('Rafting Jeram');if(jeep>0)wahana.push('Jeep Adventure');
   const btn=$('eSave');btn.disabled=true;btn.textContent='MENYIMPAN...';
-  try{const user=auth.currentUser;if(!user)throw new Error('Sesi login berakhir. Silakan login kembali.');const ref=db.collection('peserta').doc(p._docId);const anggota=(p.anggota||[]).map(a=>({...a}));if(anggota.length){anggota[0].nama=nama;anggota[0].ukuran=ukuran;}else{anggota.push({nama,hubungan:'Peserta Utama',usia:null,ukuran});}await ref.update({nama,toko,alamat,email,ukuran,anggota,jumlahAnggota:anggota.length});$('eMsg').className='msg good';$('eMsg').textContent='Data peserta berhasil diperbarui.';await load();setTimeout(closeEditModal,1000);
+  try{const user=auth.currentUser;if(!user)throw new Error('Sesi login berakhir. Silakan login kembali.');const ref=db.collection('peserta').doc(p._docId);const ukuran=anggota.find(a=>a.hubungan==='Peserta Utama')?.ukuran||anggota[0]?.ukuran||'';await ref.update({nama,toko,bagian:toko,alamat,ukuran,anggota,jumlahAnggota:anggota.length,jumlahAnak:anggota.filter(a=>a.hubungan==='Anak').length,wahana,jumlahPesertaRafting:rafting,jumlahPesertaJeep:jeep,pesertaRafting:[],pesertaJeep:[]});$('eMsg').className='msg good';$('eMsg').textContent='Data peserta berhasil diperbarui.';await load();setTimeout(closeEditModal,1000);
   }catch(error){console.error('Gagal menyimpan edit peserta:',error);$('eMsg').className='msg err';$('eMsg').textContent=error.code==='permission-denied'?'Izin Firestore ditolak. Periksa Rules koleksi peserta.':'Gagal menyimpan: '+(error.message||error);}
   finally{btn.disabled=false;btn.textContent='SIMPAN PERUBAHAN';}
 }
